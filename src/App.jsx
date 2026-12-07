@@ -1,0 +1,137 @@
+import { useState } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
+import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from './api/client'
+import AdminLayout from './components/layout/AdminLayout'
+import LoginPage from './pages/auth/LoginPage'
+import DashboardPage from './pages/dashboard/DashboardPage'
+import DepartmentsPage from './pages/departments/DepartmentsPage'
+import DoctorsPage from './pages/doctors/DoctorsPage'
+import LabTestCatalogPage from './pages/lab/LabTestCatalogPage'
+import AppointmentsPage from './pages/operations/AppointmentsPage'
+import ConsultationRecordsPage from './pages/operations/ConsultationRecordsPage'
+import LabReportsPage from './pages/operations/LabReportsPage'
+import PatientDirectoryPage from './pages/operations/PatientDirectoryPage'
+import PrescriptionsPage from './pages/operations/PrescriptionsPage'
+import TestOrdersPage from './pages/operations/TestOrdersPage'
+import SuperAdminProfilePage from './pages/profile/SuperAdminProfilePage'
+import AuditTrailLogsPage from './pages/reports/AuditTrailLogsPage'
+import ReportsExportPage from './pages/reports/ReportsExportPage'
+import AllUsersPage from './pages/users/AllUsersPage'
+import RolesPermissionsPage from './pages/users/RolesPermissionsPage'
+import StaffCredentialsPage from './pages/users/StaffCredentialsPage'
+
+const PROTECTED_ROUTES = [
+  { path: 'dashboard', Component: DashboardPage },
+  { path: 'departments', Component: DepartmentsPage },
+  { path: 'doctors', Component: DoctorsPage },
+  { path: 'lab-catalog', Component: LabTestCatalogPage },
+  { path: 'all-users', Component: AllUsersPage },
+  { path: 'staff-credentials', Component: StaffCredentialsPage },
+  { path: 'roles-permissions', Component: RolesPermissionsPage },
+  { path: 'appointments', Component: AppointmentsPage },
+  { path: 'patients', Component: PatientDirectoryPage },
+  { path: 'consultations', Component: ConsultationRecordsPage },
+  { path: 'prescriptions', Component: PrescriptionsPage },
+  { path: 'test-orders', Component: TestOrdersPage },
+  { path: 'lab-reports', Component: LabReportsPage },
+  { path: 'reports-export', Component: ReportsExportPage },
+  { path: 'audit-logs', Component: AuditTrailLogsPage },
+  { path: 'profile', Component: SuperAdminProfilePage },
+]
+
+function loadStoredUser() {
+  try {
+    const raw = localStorage.getItem(USER_STORAGE_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+function App() {
+  const [isAuthenticated, setIsAuthenticated] = useState(
+    () => Boolean(localStorage.getItem(TOKEN_STORAGE_KEY)),
+  )
+  const [currentUser, setCurrentUser] = useState(loadStoredUser)
+  const navigate = useNavigate()
+  const location = useLocation()
+
+  const activeTab = location.pathname.replace(/^\/+/, '') || 'dashboard'
+
+  const handleLoginSuccess = ({ token, user }) => {
+    localStorage.setItem(TOKEN_STORAGE_KEY, token)
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
+    setCurrentUser(user)
+    setIsAuthenticated(true)
+    navigate('/dashboard', { replace: true })
+  }
+
+  const handleUserUpdated = (updatedUser) => {
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(updatedUser))
+    setCurrentUser(updatedUser)
+  }
+
+  const handleLogout = () => {
+    localStorage.removeItem(TOKEN_STORAGE_KEY)
+    localStorage.removeItem(USER_STORAGE_KEY)
+    setCurrentUser(null)
+    setIsAuthenticated(false)
+    navigate('/login', { replace: true })
+  }
+
+  const handleNavigate = (tabId) => {
+    navigate(`/${tabId}`)
+  }
+
+  return (
+    <Routes>
+      <Route
+        path="/login"
+        element={
+          isAuthenticated ? (
+            <Navigate to="/dashboard" replace />
+          ) : (
+            <LoginPage onLoginSuccess={handleLoginSuccess} />
+          )
+        }
+      />
+
+      {PROTECTED_ROUTES.map(({ path, Component }) => (
+        <Route
+          key={path}
+          path={`/${path}`}
+          element={
+            isAuthenticated ? (
+              <AdminLayout
+                activeTab={activeTab}
+                currentUser={currentUser}
+                onSelectTab={handleNavigate}
+                onLogout={handleLogout}
+              >
+                <Component
+                  onNavigate={handleNavigate}
+                  currentUser={currentUser}
+                  onUserUpdated={handleUserUpdated}
+                />
+              </AdminLayout>
+            ) : (
+              <Navigate to="/login" replace />
+            )
+          }
+        />
+      ))}
+
+      <Route
+        path="*"
+        element={
+          <Navigate
+            to={isAuthenticated ? '/dashboard' : '/login'}
+            replace
+          />
+        }
+      />
+    </Routes>
+  )
+}
+
+export default App
