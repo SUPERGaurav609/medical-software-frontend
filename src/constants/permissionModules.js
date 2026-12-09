@@ -1,11 +1,11 @@
 export const PERMISSION_MODULES = [
   { id: 'dashboard', label: 'Dashboard' },
+  { id: 'hospitals', label: 'Hospitals & Branches' },
   { id: 'departments', label: 'Departments' },
-  { id: 'doctors', label: 'Doctors Management' },
   { id: 'lab-catalog', label: 'Lab Test Catalog' },
   { id: 'users', label: 'All Users' },
+  { id: 'sub-admins', label: 'Sub-Admins' },
   { id: 'credentials', label: 'Staff Credentials' },
-  { id: 'roles', label: 'Roles & Permissions' },
   { id: 'appointments', label: 'Appointments' },
   { id: 'patients', label: 'Patient Directory' },
   { id: 'consultations', label: 'Consultation Records' },

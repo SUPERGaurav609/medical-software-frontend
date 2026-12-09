@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { resolveMediaUrl } from '../../api/client'
 import { fetchDepartments } from '../../api/departmentApi'
 import {
   createDoctor,
@@ -7,6 +8,7 @@ import {
   toggleDoctorStatus,
   updateDoctor,
 } from '../../api/doctorApi'
+import { fetchHospitals } from '../../api/hospitalApi'
 import ConfirmModal from '../../components/common/ConfirmModal'
 import { NavIcon } from '../../components/common/DashboardIcons'
 import DoctorModal from '../../components/doctors/DoctorModal'
@@ -25,10 +27,12 @@ function getInitials(name) {
 function DoctorsPage({ onNavigate }) {
   const [doctors, setDoctors] = useState([])
   const [departments, setDepartments] = useState([])
+  const [hospitals, setHospitals] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const [searchQuery, setSearchQuery] = useState('')
+  const [hospitalFilter, setHospitalFilter] = useState('All')
   const [departmentFilter, setDepartmentFilter] = useState('All')
   const [statusFilter, setStatusFilter] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
@@ -40,11 +44,16 @@ function DoctorsPage({ onNavigate }) {
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchDoctors(), fetchDepartments()])
-      .then(([docRes, deptRes]) => {
+    Promise.all([
+      fetchDoctors(),
+      fetchDepartments(),
+      fetchHospitals().catch(() => ({ hospitals: [] })),
+    ])
+      .then(([docRes, deptRes, hospRes]) => {
         if (!active) return
         setDoctors(docRes.doctors ?? [])
         setDepartments(deptRes.departments ?? [])
+        setHospitals(hospRes.hospitals ?? [])
       })
       .catch((err) => {
         if (!active) return
@@ -69,6 +78,8 @@ function DoctorsPage({ onNavigate }) {
   const filteredDoctors = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
     return doctors.filter((doc) => {
+      const matchesHosp =
+        hospitalFilter === 'All' || doc.hospitalId === hospitalFilter
       const matchesDept =
         departmentFilter === 'All' || doc.department === departmentFilter
       const matchesStatus =
@@ -79,9 +90,9 @@ function DoctorsPage({ onNavigate }) {
         doc.specialization.toLowerCase().includes(query) ||
         doc.qualifications.toLowerCase().includes(query) ||
         doc.room.toLowerCase().includes(query)
-      return matchesDept && matchesStatus && matchesQuery
+      return matchesHosp && matchesDept && matchesStatus && matchesQuery
     })
-  }, [doctors, searchQuery, departmentFilter, statusFilter])
+  }, [doctors, searchQuery, hospitalFilter, departmentFilter, statusFilter])
 
   const totalPages = Math.max(
     1,
@@ -244,6 +255,31 @@ function DoctorsPage({ onNavigate }) {
               />
             </div>
 
+            {hospitals.length > 0 && (
+              <div className="relative w-full sm:w-44">
+                <select
+                  value={hospitalFilter}
+                  onChange={(e) => {
+                    setHospitalFilter(e.target.value)
+                    setCurrentPage(1)
+                  }}
+                  aria-label="Filter by hospital"
+                  className="w-full appearance-none rounded-xl border border-[#e2eeeb] bg-[#f8fcfa] py-2 pl-3.5 pr-9 text-[13px] font-medium text-[#2c3e3d] focus:border-[#00a878] focus:bg-white focus:outline-none cursor-pointer"
+                >
+                  <option value="All">All Hospitals</option>
+                  {hospitals.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name}
+                    </option>
+                  ))}
+                </select>
+                <NavIcon
+                  name="chevron-down"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5c6d70]"
+                />
+              </div>
+            )}
+
             <div className="relative w-full sm:w-44">
               <select
                 value={statusFilter}
@@ -273,6 +309,7 @@ function DoctorsPage({ onNavigate }) {
               <tr className="bg-[#f4f9f7] border-b border-[#e8f1ee] text-[12px] font-semibold text-[#2c3e3d] whitespace-nowrap">
                 <th className="py-3 pl-4 pr-2 w-10">#</th>
                 <th className="py-3 px-3">Doctor Name</th>
+                <th className="py-3 px-3">Hospital</th>
                 <th className="py-3 px-3">Specialization</th>
                 <th className="py-3 px-3">Qualifications</th>
                 <th className="py-3 px-3">Fee</th>
@@ -312,13 +349,24 @@ function DoctorsPage({ onNavigate }) {
                     </td>
                     <td className="py-3.5 px-3 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#d7f3ea] to-[#b5ead9] text-[12px] font-bold text-[#0f766e] border border-[#c3ece0]">
-                          {getInitials(doc.name)}
-                        </span>
+                        {doc.avatarUrl ? (
+                          <img
+                            src={resolveMediaUrl(doc.avatarUrl)}
+                            alt={doc.name}
+                            className="h-9 w-9 shrink-0 rounded-full object-cover border border-[#c3ece0]"
+                          />
+                        ) : (
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#d7f3ea] to-[#b5ead9] text-[12px] font-bold text-[#0f766e] border border-[#c3ece0]">
+                            {getInitials(doc.name)}
+                          </span>
+                        )}
                         <span className="font-medium text-[#0b1315]">
                           {doc.name}
                         </span>
                       </div>
+                    </td>
+                    <td className="py-3.5 px-3 text-[#374151] whitespace-nowrap">
+                      {doc.hospitalName || 'Global'}
                     </td>
                     <td className="py-3.5 px-3 text-[#374151] whitespace-nowrap">
                       {doc.specialization}
@@ -440,6 +488,7 @@ function DoctorsPage({ onNavigate }) {
           key={editingDoctor?.id ?? 'new'}
           initialData={editingDoctor}
           departments={departments}
+          hospitals={hospitals}
           onClose={() => {
             setIsModalOpen(false)
             setEditingDoctor(null)
@@ -465,6 +514,15 @@ function DoctorsPage({ onNavigate }) {
           subtitle={`${viewingDoctor.specialization} · ${viewingDoctor.department}`}
           onClose={() => setViewingDoctor(null)}
         >
+          {viewingDoctor.avatarUrl && (
+            <div className="mb-3 flex justify-center">
+              <img
+                src={resolveMediaUrl(viewingDoctor.avatarUrl)}
+                alt={viewingDoctor.name}
+                className="h-20 w-20 rounded-full object-cover border-2 border-[#00a878]/30 shadow-sm"
+              />
+            </div>
+          )}
           <div className="grid grid-cols-2 gap-3 text-[13px] rounded-xl bg-[#f4f9f7] p-4 border border-[#e4efec]">
             <div>
               <p className="text-[11px] font-bold uppercase text-[#5c6d70]">Qualifications</p>
@@ -481,6 +539,14 @@ function DoctorsPage({ onNavigate }) {
             <div>
               <p className="text-[11px] font-bold uppercase text-[#5c6d70]">Status</p>
               <p className="font-semibold text-[#059669]">{viewingDoctor.status}</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase text-[#5c6d70]">Phone</p>
+              <p className="font-semibold text-[#0b1315]">{viewingDoctor.phone || '—'}</p>
+            </div>
+            <div>
+              <p className="text-[11px] font-bold uppercase text-[#5c6d70]">Email</p>
+              <p className="font-semibold text-[#0b1315] truncate">{viewingDoctor.email || '—'}</p>
             </div>
             <div className="col-span-2">
               <p className="text-[11px] font-bold uppercase text-[#5c6d70]">Working Schedule</p>

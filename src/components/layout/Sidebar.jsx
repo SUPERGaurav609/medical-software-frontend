@@ -3,6 +3,25 @@ import bhujLogo from '../../assets/images/bhuj-logo.png'
 import { SIDEBAR_SECTIONS } from '../../data/sidebarMenu'
 import { NavIcon } from '../common/DashboardIcons'
 
+const TAB_TO_PERMISSION_KEY = {
+  'all-users': 'users',
+  'staff-credentials': 'credentials',
+  'reports-export': 'reports',
+}
+
+function canViewMenuItem(tabId, currentUser) {
+  if (!currentUser) return true
+  if (
+    currentUser.role === 'Admin' &&
+    !currentUser.hospitalId &&
+    !currentUser.permissions
+  ) {
+    return true
+  }
+  const permKey = TAB_TO_PERMISSION_KEY[tabId] || tabId
+  return Boolean(currentUser.permissions?.[permKey]?.view)
+}
+
 function Sidebar({
   activeTab,
   currentUser,
@@ -12,7 +31,18 @@ function Sidebar({
   onClose,
 }) {
   const avatarSrc = resolveMediaUrl(currentUser?.avatarUrl)
-  const displayName = currentUser?.fullName || 'Admin'
+  const displayName = currentUser?.fullName || currentUser?.name || 'Admin'
+  const roleLabel =
+    currentUser?.role === 'Admin' && !currentUser?.hospitalId
+      ? 'Super Admin'
+      : currentUser?.hospitalName
+        ? `${currentUser.role} · ${currentUser.hospitalName}`
+        : currentUser?.role || 'Staff'
+
+  const visibleSections = SIDEBAR_SECTIONS.map((section) => ({
+    ...section,
+    items: section.items.filter((item) => canViewMenuItem(item.id, currentUser)),
+  })).filter((section) => section.items.length > 0)
   return (
     <>
       {/* Mobile Backdrop */}
@@ -64,9 +94,9 @@ function Sidebar({
               <p className="text-[13.5px] font-semibold text-[#0b1315] leading-tight truncate">
                 {displayName}
               </p>
-              <p className="text-[11px] font-medium text-[#0f766e] flex items-center gap-1.5 mt-0.5">
-                <span>Super Admin</span>
-                <span className="h-1.5 w-1.5 rounded-full bg-[#10b981]" />
+              <p className="text-[11px] font-medium text-[#0f766e] flex items-center gap-1.5 mt-0.5 truncate">
+                <span className="truncate">{roleLabel}</span>
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#10b981]" />
               </p>
             </div>
           </button>
@@ -74,7 +104,7 @@ function Sidebar({
 
         {/* Navigation Sections */}
         <nav className="flex-1 overflow-y-auto no-scrollbar px-3 pb-3 space-y-3">
-          {SIDEBAR_SECTIONS.map((section) => (
+          {visibleSections.map((section) => (
             <div key={section.title}>
               <p className="px-3 mb-1 text-[10px] font-bold tracking-wider text-[#809593] uppercase">
                 {section.title}

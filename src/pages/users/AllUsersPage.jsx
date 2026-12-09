@@ -1,4 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
+import { resolveMediaUrl } from '../../api/client'
+import { fetchDepartments } from '../../api/departmentApi'
+import { fetchHospitals } from '../../api/hospitalApi'
 import { fetchRoles } from '../../api/roleApi'
 import {
   createUser,
@@ -27,6 +30,8 @@ function getInitials(name) {
 function AllUsersPage({ onNavigate }) {
   const [users, setUsers] = useState([])
   const [roles, setRoles] = useState([])
+  const [hospitals, setHospitals] = useState([])
+  const [departments, setDepartments] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
@@ -43,11 +48,18 @@ function AllUsersPage({ onNavigate }) {
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchUsers(), fetchRoles()])
-      .then(([userRes, roleRes]) => {
+    Promise.all([
+      fetchUsers(),
+      fetchRoles(),
+      fetchHospitals().catch(() => ({ hospitals: [] })),
+      fetchDepartments().catch(() => ({ departments: [] })),
+    ])
+      .then(([userRes, roleRes, hospRes, deptRes]) => {
         if (!active) return
         setUsers(userRes.users ?? [])
         setRoles(roleRes.roles ?? [])
+        setHospitals(hospRes.hospitals ?? [])
+        setDepartments(deptRes.departments ?? [])
       })
       .catch((err) => {
         if (!active) return
@@ -61,27 +73,32 @@ function AllUsersPage({ onNavigate }) {
     }
   }, [])
 
-  const roleOptions = useMemo(() => {
-    const names = new Set([
-      ...roles.map((r) => r.name),
-      ...users.map((u) => u.role),
-    ])
-    return Array.from(names).filter(Boolean)
-  }, [roles, users])
+  const roleOptions = useMemo(() => ['Doctor', 'Patient', 'Lab'], [])
+
+  const appRolesForModal = useMemo(
+    () => [
+      { id: 'Doctor', name: 'Doctor' },
+      { id: 'Patient', name: 'Patient' },
+      { id: 'Lab', name: 'Lab' },
+    ],
+    [],
+  )
 
   const filteredUsers = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
-    return users.filter((u) => {
-      const matchesRole = roleFilter === 'All' || u.role === roleFilter
-      const matchesStatus = statusFilter === 'All' || u.status === statusFilter
-      const matchesQuery =
-        !query ||
-        u.name.toLowerCase().includes(query) ||
-        u.email.toLowerCase().includes(query) ||
-        u.department.toLowerCase().includes(query) ||
-        u.role.toLowerCase().includes(query)
-      return matchesRole && matchesStatus && matchesQuery
-    })
+    return users
+      .filter((u) => u.role !== 'Admin' && u.role !== 'Sub-Admin')
+      .filter((u) => {
+        const matchesRole = roleFilter === 'All' || u.role === roleFilter
+        const matchesStatus = statusFilter === 'All' || u.status === statusFilter
+        const matchesQuery =
+          !query ||
+          u.name.toLowerCase().includes(query) ||
+          u.email.toLowerCase().includes(query) ||
+          u.department.toLowerCase().includes(query) ||
+          u.role.toLowerCase().includes(query)
+        return matchesRole && matchesStatus && matchesQuery
+      })
   }, [users, searchQuery, roleFilter, statusFilter])
 
   const totalPages = Math.max(
@@ -280,6 +297,7 @@ function AllUsersPage({ onNavigate }) {
                 <th className="py-3 pl-4 pr-2 w-10">#</th>
                 <th className="py-3 px-3">User</th>
                 <th className="py-3 px-3">Role</th>
+                <th className="py-3 px-3">Hospital</th>
                 <th className="py-3 px-3">Department</th>
                 <th className="py-3 px-3">Phone</th>
                 <th className="py-3 px-3">Last Login</th>
@@ -317,8 +335,16 @@ function AllUsersPage({ onNavigate }) {
                     </td>
                     <td className="py-3.5 px-3 whitespace-nowrap">
                       <div className="flex items-center gap-3">
-                        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#d7f3ea] to-[#b5ead9] text-[12px] font-bold text-[#0f766e] border border-[#c3ece0]">
-                          {getInitials(user.name)}
+                        <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-[#d7f3ea] to-[#b5ead9] text-[12px] font-bold text-[#0f766e] border border-[#c3ece0]">
+                          {user.avatarUrl ? (
+                            <img
+                              src={resolveMediaUrl(user.avatarUrl)}
+                              alt={user.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            getInitials(user.name)
+                          )}
                         </span>
                         <div className="min-w-0">
                           <p className="font-medium text-[#0b1315]">
@@ -334,6 +360,9 @@ function AllUsersPage({ onNavigate }) {
                       <span className="inline-flex items-center rounded-lg bg-[#eff8f5] px-2.5 py-1 text-[12px] font-semibold text-[#0f766e]">
                         {user.role}
                       </span>
+                    </td>
+                    <td className="py-3.5 px-3 text-[#374151] whitespace-nowrap">
+                      {user.hospitalName || 'All Hospitals'}
                     </td>
                     <td className="py-3.5 px-3 text-[#374151] whitespace-nowrap">
                       {user.department}
@@ -447,7 +476,9 @@ function AllUsersPage({ onNavigate }) {
         <UserModal
           key={editingUser?.id ?? 'new'}
           initialData={editingUser}
-          roles={roles}
+          roles={appRolesForModal}
+          hospitals={hospitals}
+          departments={departments}
           existingEmails={users.map((u) => u.email)}
           onClose={() => {
             setIsModalOpen(false)

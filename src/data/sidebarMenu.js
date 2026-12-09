@@ -8,17 +8,18 @@ export const SIDEBAR_SECTIONS = [
   {
     title: 'HOSPITAL SETUP',
     items: [
+      { id: 'hospitals', label: 'Hospitals & Branches', icon: 'building' },
       { id: 'departments', label: 'Departments', icon: 'building' },
-      { id: 'doctors', label: 'Doctors Management', icon: 'stethoscope' },
+      { id: 'doctors', label: 'Doctors Directory', icon: 'user' },
       { id: 'lab-catalog', label: 'Lab Test Catalog', icon: 'flask' },
     ],
   },
   {
     title: 'USER & ACCESS MANAGEMENT',
     items: [
-      { id: 'all-users', label: 'All Users', icon: 'users' },
+      { id: 'all-users', label: 'All Users (App Roles)', icon: 'users' },
+      { id: 'sub-admins', label: 'Sub-Admins', icon: 'shield' },
       { id: 'staff-credentials', label: 'Staff Credentials', icon: 'key' },
-      { id: 'roles-permissions', label: 'Roles & Permissions', icon: 'shield' },
     ],
   },
   {

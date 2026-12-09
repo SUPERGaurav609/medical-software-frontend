@@ -1,9 +1,17 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { resolveMediaUrl } from '../../api/client'
 import { NavIcon } from '../common/DashboardIcons'
 
 function PatientModal({ initialData, onClose, onSave }) {
   const isEditing = Boolean(initialData)
   const [name, setName] = useState(initialData?.name ?? '')
+  const [email, setEmail] = useState(initialData?.email ?? '')
+  const [password, setPassword] = useState('')
+  const [avatarFile, setAvatarFile] = useState(null)
+  const [avatarPreview, setAvatarPreview] = useState(() =>
+    resolveMediaUrl(initialData?.avatarUrl),
+  )
+  const [removeAvatar, setRemoveAvatar] = useState(false)
   const [age, setAge] = useState(initialData?.age ?? '')
   const [gender, setGender] = useState(initialData?.gender ?? 'Male')
   const [bloodGroup, setBloodGroup] = useState(initialData?.bloodGroup ?? 'O+')
@@ -11,6 +19,13 @@ function PatientModal({ initialData, onClose, onSave }) {
   const [status, setStatus] = useState(initialData?.status ?? 'Active')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (!avatarFile) return
+    const objectUrl = URL.createObjectURL(avatarFile)
+    setAvatarPreview(objectUrl)
+    return () => URL.revokeObjectURL(objectUrl)
+  }, [avatarFile])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -25,11 +40,15 @@ function PatientModal({ initialData, onClose, onSave }) {
       await onSave({
         id: initialData?.id,
         name: name.trim(),
+        email: email.trim().toLowerCase(),
         age: Number(age) || 25,
         gender,
         bloodGroup,
         phone: phone.trim() || '+91 98250 00000',
         status,
+        avatarFile,
+        removeAvatar,
+        ...(isEditing ? {} : { password: password.trim() }),
       })
     } catch (err) {
       setError(err.message || 'Failed to save patient.')
@@ -40,7 +59,7 @@ function PatientModal({ initialData, onClose, onSave }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-[2px] p-4">
-      <div className="w-full max-w-md rounded-2xl border border-[#dfeeea] bg-white p-6 shadow-[0_24px_60px_rgba(12,107,92,0.18)]">
+      <div className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl border border-[#dfeeea] bg-white p-6 shadow-[0_24px_60px_rgba(12,107,92,0.18)]">
         <div className="flex items-center justify-between pb-4 border-b border-[#eef5f3]">
           <div>
             <h2 className="text-[18px] font-bold text-[#0b1315]">
@@ -66,6 +85,91 @@ function PatientModal({ initialData, onClose, onSave }) {
               {error}
             </div>
           )}
+
+          {/* Profile Photo Upload */}
+          <div className="flex items-center gap-4 rounded-xl border border-[#e3efec] bg-[#f8fcfa] p-3">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full border border-[#cce7df] bg-[#e3f7ef] text-[#0f766e]">
+              {avatarPreview ? (
+                <img
+                  src={avatarPreview}
+                  alt="Patient preview"
+                  className="h-full w-full object-cover"
+                />
+              ) : (
+                <NavIcon name="user" className="h-6 w-6" />
+              )}
+            </div>
+            <div className="min-w-0 flex-1">
+              <p className="text-[12.5px] font-semibold text-[#0b1315]">
+                Patient Photo
+              </p>
+              <p className="text-[11px] text-[#5c6d70]">
+                Stored in uploads/profiles
+              </p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <label className="inline-flex items-center rounded-lg border border-[#00a878] bg-white px-2.5 py-1 text-[11.5px] font-semibold text-[#008f6b] hover:bg-[#eafaf5] transition cursor-pointer">
+                  <span>{avatarPreview ? 'Change Photo' : 'Upload Photo'}</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0]
+                      if (file) {
+                        setAvatarFile(file)
+                        setRemoveAvatar(false)
+                      }
+                    }}
+                  />
+                </label>
+                {avatarPreview && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setAvatarFile(null)
+                      setAvatarPreview('')
+                      setRemoveAvatar(true)
+                    }}
+                    className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-[11.5px] font-semibold text-rose-600 hover:bg-rose-100 transition cursor-pointer"
+                  >
+                    Remove
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-[12px] font-semibold text-[#2c3e3d] mb-1">
+                Login Email
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  setError('')
+                }}
+                placeholder="patient@bhujlab.com"
+                className="w-full rounded-xl border border-[#dfece8] bg-[#f8fcfa] px-3.5 py-2 text-[13.5px] text-[#111827] focus:border-[#00a878] focus:bg-white focus:outline-none"
+              />
+            </div>
+            {!isEditing && (
+              <div>
+                <label className="block text-[12px] font-semibold text-[#2c3e3d] mb-1">
+                  Password (Optional)
+                </label>
+                <input
+                  type="text"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Auto-generated if blank"
+                  className="w-full rounded-xl border border-[#dfece8] bg-[#f8fcfa] px-3.5 py-2 text-[13.5px] text-[#111827] focus:border-[#00a878] focus:bg-white focus:outline-none"
+                />
+              </div>
+            )}
+          </div>
 
           <div>
             <label className="block text-[12px] font-semibold text-[#2c3e3d] mb-1">

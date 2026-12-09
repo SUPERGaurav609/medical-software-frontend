@@ -6,6 +6,7 @@ import LoginPage from './pages/auth/LoginPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import DepartmentsPage from './pages/departments/DepartmentsPage'
 import DoctorsPage from './pages/doctors/DoctorsPage'
+import HospitalsPage from './pages/hospitals/HospitalsPage'
 import LabTestCatalogPage from './pages/lab/LabTestCatalogPage'
 import AppointmentsPage from './pages/operations/AppointmentsPage'
 import ConsultationRecordsPage from './pages/operations/ConsultationRecordsPage'
@@ -17,17 +18,18 @@ import SuperAdminProfilePage from './pages/profile/SuperAdminProfilePage'
 import AuditTrailLogsPage from './pages/reports/AuditTrailLogsPage'
 import ReportsExportPage from './pages/reports/ReportsExportPage'
 import AllUsersPage from './pages/users/AllUsersPage'
-import RolesPermissionsPage from './pages/users/RolesPermissionsPage'
 import StaffCredentialsPage from './pages/users/StaffCredentialsPage'
+import SubAdminsPage from './pages/users/SubAdminsPage'
 
 const PROTECTED_ROUTES = [
   { path: 'dashboard', Component: DashboardPage },
+  { path: 'hospitals', Component: HospitalsPage },
   { path: 'departments', Component: DepartmentsPage },
   { path: 'doctors', Component: DoctorsPage },
   { path: 'lab-catalog', Component: LabTestCatalogPage },
   { path: 'all-users', Component: AllUsersPage },
+  { path: 'sub-admins', Component: SubAdminsPage },
   { path: 'staff-credentials', Component: StaffCredentialsPage },
-  { path: 'roles-permissions', Component: RolesPermissionsPage },
   { path: 'appointments', Component: AppointmentsPage },
   { path: 'patients', Component: PatientDirectoryPage },
   { path: 'consultations', Component: ConsultationRecordsPage },

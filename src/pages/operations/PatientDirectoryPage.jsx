@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { resolveMediaUrl } from '../../api/client'
 import {
   createPatient,
   deletePatient,
@@ -49,6 +50,7 @@ function PatientDirectoryPage({ onNavigate }) {
         !q ||
         p.name.toLowerCase().includes(q) ||
         p.uhid.toLowerCase().includes(q) ||
+        (p.email || '').toLowerCase().includes(q) ||
         p.phone.toLowerCase().includes(q)
       return matchesGender && matchesQuery
     })
@@ -203,7 +205,25 @@ function PatientDirectoryPage({ onNavigate }) {
                       {p.uhid}
                     </td>
                     <td className="py-3.5 px-3 font-medium text-[#0b1315] whitespace-nowrap">
-                      {p.name}
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#e3f7ef] text-[11px] font-bold text-[#0f766e] border border-[#c3ece0]">
+                          {p.avatarUrl ? (
+                            <img
+                              src={resolveMediaUrl(p.avatarUrl)}
+                              alt={p.name}
+                              className="h-full w-full object-cover"
+                            />
+                          ) : (
+                            p.name.slice(0, 2).toUpperCase()
+                          )}
+                        </span>
+                        <div>
+                          <p className="font-semibold text-[#0b1315]">{p.name}</p>
+                          {p.email && (
+                            <p className="text-[11.5px] text-[#6b7c80]">{p.email}</p>
+                          )}
+                        </div>
+                      </div>
                     </td>
                     <td className="py-3.5 px-3 text-[#4b5563] whitespace-nowrap">
                       {p.age} yrs · {p.gender}
@@ -298,6 +318,12 @@ function PatientDirectoryPage({ onNavigate }) {
           onClose={() => setViewingPatient(null)}
         >
           <div className="grid grid-cols-2 gap-3 text-[13px] rounded-xl bg-[#f4f9f7] p-4 border border-[#e4efec]">
+            {viewingPatient.email && (
+              <div className="col-span-2">
+                <p className="text-[11px] font-bold uppercase text-[#5c6d70]">Email Address</p>
+                <p className="font-semibold text-[#0b1315]">{viewingPatient.email}</p>
+              </div>
+            )}
             <div>
               <p className="text-[11px] font-bold uppercase text-[#5c6d70]">Blood Group</p>
               <p className="font-bold text-rose-600">{viewingPatient.bloodGroup}</p>
