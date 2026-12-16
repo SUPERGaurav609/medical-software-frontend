@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from './api/client'
 import AdminLayout from './components/layout/AdminLayout'
+import { getDefaultRouteForRole } from './data/sidebarMenu'
 import LoginPage from './pages/auth/LoginPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import DepartmentsPage from './pages/departments/DepartmentsPage'
@@ -14,6 +15,24 @@ import LabReportsPage from './pages/operations/LabReportsPage'
 import PatientDirectoryPage from './pages/operations/PatientDirectoryPage'
 import PrescriptionsPage from './pages/operations/PrescriptionsPage'
 import TestOrdersPage from './pages/operations/TestOrdersPage'
+import {
+  DoctorAppointmentsPage,
+  DoctorDashboardPage,
+  DoctorLabReportsPage,
+} from './pages/portals/DoctorPortalPages'
+import {
+  LabDashboardPage,
+  LabOrdersPipelinePage,
+  LabResultEntryPage,
+} from './pages/portals/LabPortalPages'
+import {
+  PatientAppointmentsPage,
+  PatientDashboardPage,
+  PatientDoctorsPage,
+  PatientRecordsPortalPage,
+} from './pages/portals/PatientPortalPages'
+import PortalProfilePage from './pages/portals/PortalProfilePage'
+import { ReceptionDashboardPage } from './pages/portals/ReceptionPortalPage'
 import SuperAdminProfilePage from './pages/profile/SuperAdminProfilePage'
 import AuditTrailLogsPage from './pages/reports/AuditTrailLogsPage'
 import ReportsExportPage from './pages/reports/ReportsExportPage'
@@ -39,6 +58,31 @@ const PROTECTED_ROUTES = [
   { path: 'reports-export', Component: ReportsExportPage },
   { path: 'audit-logs', Component: AuditTrailLogsPage },
   { path: 'profile', Component: SuperAdminProfilePage },
+
+  // Role-based Web Portals
+  { path: 'patient-dashboard', Component: PatientDashboardPage },
+  { path: 'patient-doctors', Component: PatientDoctorsPage },
+  { path: 'patient-appointments', Component: PatientAppointmentsPage },
+  {
+    path: 'patient-consultations',
+    Component: (props) => <PatientRecordsPortalPage {...props} initialTab="consultations" />,
+  },
+  {
+    path: 'patient-prescriptions',
+    Component: (props) => <PatientRecordsPortalPage {...props} initialTab="prescriptions" />,
+  },
+  {
+    path: 'patient-lab-reports',
+    Component: (props) => <PatientRecordsPortalPage {...props} initialTab="lab" />,
+  },
+  { path: 'doctor-dashboard', Component: DoctorDashboardPage },
+  { path: 'doctor-appointments', Component: DoctorAppointmentsPage },
+  { path: 'doctor-lab-reports', Component: DoctorLabReportsPage },
+  { path: 'reception-dashboard', Component: ReceptionDashboardPage },
+  { path: 'lab-dashboard', Component: LabDashboardPage },
+  { path: 'lab-orders', Component: LabOrdersPipelinePage },
+  { path: 'lab-results', Component: LabResultEntryPage },
+  { path: 'portal-profile', Component: PortalProfilePage },
 ]
 
 function loadStoredUser() {
@@ -58,14 +102,15 @@ function App() {
   const navigate = useNavigate()
   const location = useLocation()
 
-  const activeTab = location.pathname.replace(/^\/+/, '') || 'dashboard'
+  const defaultRoute = getDefaultRouteForRole(currentUser?.role)
+  const activeTab = location.pathname.replace(/^\/+/, '') || defaultRoute
 
   const handleLoginSuccess = ({ token, user }) => {
     localStorage.setItem(TOKEN_STORAGE_KEY, token)
     localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
     setCurrentUser(user)
     setIsAuthenticated(true)
-    navigate('/dashboard', { replace: true })
+    navigate(`/${getDefaultRouteForRole(user?.role)}`, { replace: true })
   }
 
   const handleUserUpdated = (updatedUser) => {
@@ -91,7 +136,7 @@ function App() {
         path="/login"
         element={
           isAuthenticated ? (
-            <Navigate to="/dashboard" replace />
+            <Navigate to={`/${defaultRoute}`} replace />
           ) : (
             <LoginPage onLoginSuccess={handleLoginSuccess} />
           )
@@ -127,7 +172,7 @@ function App() {
         path="*"
         element={
           <Navigate
-            to={isAuthenticated ? '/dashboard' : '/login'}
+            to={isAuthenticated ? `/${defaultRoute}` : '/login'}
             replace
           />
         }

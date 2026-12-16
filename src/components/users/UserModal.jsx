@@ -365,14 +365,28 @@ function UserModal({
                   onChange={(e) => setRole(e.target.value)}
                   className="w-full rounded-xl border border-[#dfece8] bg-[#f8fcfa] px-3.5 py-2 text-[13.5px] text-[#111827] focus:border-[#00a878] focus:bg-white focus:outline-none cursor-pointer"
                 >
-                  {(roles.length > 0
-                    ? roles
-                    : [{ name: 'Doctor' }, { name: 'Patient' }, { name: 'Lab' }]
-                  ).map((r) => (
-                    <option key={r.id || r.name} value={r.name}>
-                      {r.name}
-                    </option>
-                  ))}
+                  {(() => {
+                    const baseRoles =
+                      roles.length > 0
+                        ? roles
+                        : [
+                            { name: 'Doctor' },
+                            { name: 'Reception' },
+                            { name: 'Lab' },
+                            { name: 'Patient' },
+                          ]
+                    const hasReception = baseRoles.some(
+                      (r) => (r.name || '').toLowerCase() === 'reception'
+                    )
+                    const mergedRoles = hasReception
+                      ? baseRoles
+                      : [...baseRoles, { name: 'Reception' }]
+                    return mergedRoles.map((r) => (
+                      <option key={r.id || r.name} value={r.name}>
+                        {r.name}
+                      </option>
+                    ))
+                  })()}
                 </select>
               )}
             </div>

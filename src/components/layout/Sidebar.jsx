@@ -1,6 +1,9 @@
 import { resolveMediaUrl } from '../../api/client'
 import bhujLogo from '../../assets/images/bhuj-logo.png'
-import { SIDEBAR_SECTIONS } from '../../data/sidebarMenu'
+import {
+  getSidebarSectionsForRole,
+  normalizePortalRole,
+} from '../../data/sidebarMenu'
 import { NavIcon } from '../common/DashboardIcons'
 
 const TAB_TO_PERMISSION_KEY = {
@@ -11,6 +14,10 @@ const TAB_TO_PERMISSION_KEY = {
 
 function canViewMenuItem(tabId, currentUser) {
   if (!currentUser) return true
+  const portal = normalizePortalRole(currentUser.role)
+  if (portal !== 'Admin') {
+    return true
+  }
   if (
     currentUser.role === 'Admin' &&
     !currentUser.hospitalId &&
@@ -32,17 +39,23 @@ function Sidebar({
 }) {
   const avatarSrc = resolveMediaUrl(currentUser?.avatarUrl)
   const displayName = currentUser?.fullName || currentUser?.name || 'Admin'
+  const portalRole = normalizePortalRole(currentUser?.role)
   const roleLabel =
     currentUser?.role === 'Admin' && !currentUser?.hospitalId
       ? 'Super Admin'
       : currentUser?.hospitalName
-        ? `${currentUser.role} · ${currentUser.hospitalName}`
-        : currentUser?.role || 'Staff'
+        ? `${portalRole} · ${currentUser.hospitalName}`
+        : portalRole || 'Staff'
 
-  const visibleSections = SIDEBAR_SECTIONS.map((section) => ({
-    ...section,
-    items: section.items.filter((item) => canViewMenuItem(item.id, currentUser)),
-  })).filter((section) => section.items.length > 0)
+  const sections = getSidebarSectionsForRole(currentUser?.role)
+  const visibleSections = sections
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) =>
+        canViewMenuItem(item.id, currentUser),
+      ),
+    }))
+    .filter((section) => section.items.length > 0)
   return (
     <>
       {/* Mobile Backdrop */}
@@ -70,11 +83,11 @@ function Sidebar({
           <button
             type="button"
             onClick={() => {
-              onSelectTab('profile')
+              onSelectTab(portalRole === 'Admin' ? 'profile' : 'portal-profile')
               onClose()
             }}
             className={`mt-3.5 w-full text-left flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#eaf7f4] to-[#f4fbf9] border px-3 py-2.5 transition cursor-pointer ${
-              activeTab === 'profile'
+              activeTab === 'profile' || activeTab === 'portal-profile'
                 ? 'border-[#00a878] ring-2 ring-[#00a878]/15'
                 : 'border-[#d6ede7] hover:border-[#00a878]/50'
             }`}

@@ -31,3 +31,28 @@ export function changeAdminPassword(payload) {
     body: JSON.stringify(payload),
   })
 }
+
+export function registerPatientWeb(payload) {
+  return apiRequest('/auth/patient/register', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function fetchMyAccount() {
+  return apiRequest('/auth/me')
+}
+
+export function updateMyAccount(formData) {
+  return apiRequest('/auth/me', {
+    method: 'PUT',
+    body: formData,
+  })
+}
+
+export function changeMyPassword(payload) {
+  return apiRequest('/auth/change-password', {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}

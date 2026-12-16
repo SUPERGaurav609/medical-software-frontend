@@ -41,3 +41,101 @@ export const SIDEBAR_SECTIONS = [
     ],
   },
 ]
+
+export function normalizePortalRole(role) {
+  const r = String(role || '').trim().toLowerCase()
+  if (r === 'patient') return 'Patient'
+  if (r === 'doctor') return 'Doctor'
+  if (r === 'reception' || r === 'receptionist') return 'Reception'
+  if (r === 'lab' || r === 'lab technician') return 'Lab'
+  return 'Admin'
+}
+
+export function getDefaultRouteForRole(role) {
+  const portal = normalizePortalRole(role)
+  if (portal === 'Patient') return 'patient-dashboard'
+  if (portal === 'Doctor') return 'doctor-dashboard'
+  if (portal === 'Reception') return 'reception-dashboard'
+  if (portal === 'Lab') return 'lab-dashboard'
+  return 'dashboard'
+}
+
+export function getSidebarSectionsForRole(role) {
+  const portal = normalizePortalRole(role)
+  if (portal === 'Patient') {
+    return [
+      {
+        title: 'PATIENT PORTAL',
+        items: [
+          { id: 'patient-dashboard', label: 'Dashboard', icon: 'home' },
+          { id: 'patient-doctors', label: 'Our Doctors & Book', icon: 'user' },
+          { id: 'patient-appointments', label: 'My Appointments', icon: 'calendar' },
+          { id: 'patient-consultations', label: 'Consultation Records', icon: 'clipboard' },
+          { id: 'patient-prescriptions', label: 'Prescriptions', icon: 'file-text' },
+          { id: 'patient-lab-reports', label: 'Lab Reports & Orders', icon: 'microscope' },
+        ],
+      },
+      {
+        title: 'ACCOUNT',
+        items: [{ id: 'portal-profile', label: 'My Profile', icon: 'user-card' }],
+      },
+    ]
+  }
+  if (portal === 'Doctor') {
+    return [
+      {
+        title: 'HOSPITAL · DOCTOR',
+        items: [
+          { id: 'doctor-dashboard', label: 'Doctor Dashboard', icon: 'home' },
+          { id: 'doctor-appointments', label: 'Appointments & Queue', icon: 'calendar' },
+          { id: 'consultations', label: 'Consultation Records', icon: 'clipboard' },
+          { id: 'prescriptions', label: 'Prescriptions', icon: 'file-text' },
+          { id: 'doctor-lab-reports', label: 'Lab Orders & Reports', icon: 'microscope' },
+          { id: 'lab-catalog', label: 'Lab Test Catalog', icon: 'flask' },
+        ],
+      },
+      {
+        title: 'ACCOUNT',
+        items: [{ id: 'portal-profile', label: 'My Profile', icon: 'user-card' }],
+      },
+    ]
+  }
+  if (portal === 'Reception') {
+    return [
+      {
+        title: 'HOSPITAL · RECEPTION',
+        items: [
+          { id: 'reception-dashboard', label: 'Reception Desk', icon: 'home' },
+          { id: 'appointments', label: 'Appointments & OPD', icon: 'calendar' },
+          { id: 'patients', label: 'Patient Directory', icon: 'user-card' },
+          { id: 'doctors', label: 'Doctors Availability', icon: 'user' },
+          { id: 'test-orders', label: 'Lab Test Booking', icon: 'list-checks' },
+          { id: 'lab-catalog', label: 'Lab Test Catalog', icon: 'flask' },
+        ],
+      },
+      {
+        title: 'ACCOUNT',
+        items: [{ id: 'portal-profile', label: 'My Profile', icon: 'user-card' }],
+      },
+    ]
+  }
+  if (portal === 'Lab') {
+    return [
+      {
+        title: 'LABORATORY PANEL',
+        items: [
+          { id: 'lab-dashboard', label: 'Lab Dashboard', icon: 'home' },
+          { id: 'lab-orders', label: 'Test Orders & Pipeline', icon: 'list-checks' },
+          { id: 'lab-results', label: 'Result Entry & Publish', icon: 'clipboard' },
+          { id: 'lab-reports', label: 'Lab Reports History', icon: 'microscope' },
+          { id: 'lab-catalog', label: 'Lab Test Catalog', icon: 'flask' },
+        ],
+      },
+      {
+        title: 'ACCOUNT',
+        items: [{ id: 'portal-profile', label: 'My Profile', icon: 'user-card' }],
+      },
+    ]
+  }
+  return SIDEBAR_SECTIONS
+}
