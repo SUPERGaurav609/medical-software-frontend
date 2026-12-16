@@ -49,7 +49,11 @@ function StaffCredentialsPage({ onNavigate }) {
 
   const staffRoleOptions = useMemo(() => {
     const names = new Set([
-      ...roles.map((r) => r.name).filter((n) => n !== 'Patient'),
+      'Doctor',
+      'Reception',
+      'Lab',
+      'Patient',
+      ...roles.map((r) => r.name),
       ...credentials.map((c) => c.role),
     ])
     return Array.from(names).filter(Boolean)

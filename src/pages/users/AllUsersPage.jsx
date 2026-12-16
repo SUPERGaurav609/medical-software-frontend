@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { resolveMediaUrl } from '../../api/client'
+import { resetStaffPassword } from '../../api/credentialsApi'
 import { fetchDepartments } from '../../api/departmentApi'
 import { fetchHospitals } from '../../api/hospitalApi'
 import { fetchRoles } from '../../api/roleApi'
@@ -13,6 +14,7 @@ import {
 import ConfirmModal from '../../components/common/ConfirmModal'
 import { NavIcon } from '../../components/common/DashboardIcons'
 import DetailViewModal from '../../components/operations/DetailViewModal'
+import ResetPasswordModal from '../../components/users/ResetPasswordModal'
 import UserModal from '../../components/users/UserModal'
 
 const ITEMS_PER_PAGE = 5
@@ -45,6 +47,7 @@ function AllUsersPage({ onNavigate }) {
   const [editingUser, setEditingUser] = useState(null)
   const [deletingUser, setDeletingUser] = useState(null)
   const [viewingUser, setViewingUser] = useState(null)
+  const [resetTarget, setResetTarget] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -73,13 +76,14 @@ function AllUsersPage({ onNavigate }) {
     }
   }, [])
 
-  const roleOptions = useMemo(() => ['Doctor', 'Patient', 'Lab'], [])
+  const roleOptions = useMemo(() => ['Doctor', 'Reception', 'Lab', 'Patient'], [])
 
   const appRolesForModal = useMemo(
     () => [
       { id: 'Doctor', name: 'Doctor' },
-      { id: 'Patient', name: 'Patient' },
+      { id: 'Reception', name: 'Reception' },
       { id: 'Lab', name: 'Lab' },
+      { id: 'Patient', name: 'Patient' },
     ],
     [],
   )
@@ -131,6 +135,15 @@ function AllUsersPage({ onNavigate }) {
     }
     setIsModalOpen(false)
     setEditingUser(null)
+  }
+
+  const handleConfirmReset = async (id, payload) => {
+    const res = await resetStaffPassword(id, payload)
+    setNotice(
+      res.message ||
+        `Password reset issued for ${resetTarget?.staffName || resetTarget?.name}.`,
+    )
+    setResetTarget(null)
   }
 
   const handleConfirmDelete = async () => {
@@ -399,6 +412,22 @@ function AllUsersPage({ onNavigate }) {
                         </button>
                         <button
                           type="button"
+                          onClick={() =>
+                            setResetTarget({
+                              id: user.id,
+                              staffName: user.name,
+                              username: user.email,
+                              role: user.role,
+                            })
+                          }
+                          title={`Reset password for ${user.name}`}
+                          aria-label={`Reset password for ${user.name}`}
+                          className="flex h-8 w-8 items-center justify-center rounded-lg text-amber-600 hover:bg-amber-50 transition cursor-pointer"
+                        >
+                          <NavIcon name="key" className="h-4 w-4" />
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => {
                             setEditingUser(user)
                             setIsModalOpen(true)
@@ -495,6 +524,14 @@ function AllUsersPage({ onNavigate }) {
           confirmLabel="Yes, Delete"
           onCancel={() => setDeletingUser(null)}
           onConfirm={handleConfirmDelete}
+        />
+      )}
+
+      {resetTarget && (
+        <ResetPasswordModal
+          staff={resetTarget}
+          onClose={() => setResetTarget(null)}
+          onConfirm={handleConfirmReset}
         />
       )}
 
