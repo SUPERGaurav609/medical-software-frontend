@@ -3,6 +3,7 @@ export const SIDEBAR_SECTIONS = [
     title: 'MAIN',
     items: [
       { id: 'dashboard', label: 'Dashboard', icon: 'home' },
+      { id: 'hospital-admin', label: 'Hospital Admin', icon: 'wallet' },
     ],
   },
   {
@@ -25,8 +26,9 @@ export const SIDEBAR_SECTIONS = [
   {
     title: 'HOSPITAL OPERATIONS',
     items: [
-      { id: 'appointments', label: 'Appointments', icon: 'calendar' },
       { id: 'patients', label: 'Patient Directory', icon: 'user-card' },
+      { id: 'patient-billing', label: 'Patient Billing', icon: 'wallet' },
+      { id: 'appointments', label: 'Appointments', icon: 'calendar' },
       { id: 'consultations', label: 'Consultation Records', icon: 'clipboard' },
       { id: 'prescriptions', label: 'Prescriptions', icon: 'file-text' },
       { id: 'test-orders', label: 'Test Orders', icon: 'list-checks' },
@@ -48,6 +50,9 @@ export function normalizePortalRole(role) {
   if (r === 'doctor') return 'Doctor'
   if (r === 'reception' || r === 'receptionist') return 'Reception'
   if (r === 'lab' || r === 'lab technician') return 'Lab'
+  if (r === 'hospital admin' || r === 'sub-admin' || r === 'sub admin') {
+    return 'Hospital Admin'
+  }
   return 'Admin'
 }
 
@@ -57,6 +62,7 @@ export function getDefaultRouteForRole(role) {
   if (portal === 'Doctor') return 'doctor-dashboard'
   if (portal === 'Reception') return 'reception-dashboard'
   if (portal === 'Lab') return 'lab-dashboard'
+  if (portal === 'Hospital Admin') return 'hospital-admin'
   return 'dashboard'
 }
 
@@ -106,8 +112,9 @@ export function getSidebarSectionsForRole(role) {
         title: 'HOSPITAL · RECEPTION',
         items: [
           { id: 'reception-dashboard', label: 'Reception Desk', icon: 'home' },
-          { id: 'appointments', label: 'Appointments & OPD', icon: 'calendar' },
           { id: 'patients', label: 'Patient Directory', icon: 'user-card' },
+          { id: 'patient-billing', label: 'Patient Billing', icon: 'wallet' },
+          { id: 'appointments', label: 'Appointments & OPD', icon: 'calendar' },
           { id: 'doctors', label: 'Doctors Availability', icon: 'user' },
           { id: 'test-orders', label: 'Lab Test Booking', icon: 'list-checks' },
           { id: 'lab-catalog', label: 'Lab Test Catalog', icon: 'flask' },

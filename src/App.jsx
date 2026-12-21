@@ -7,11 +7,13 @@ import LoginPage from './pages/auth/LoginPage'
 import DashboardPage from './pages/dashboard/DashboardPage'
 import DepartmentsPage from './pages/departments/DepartmentsPage'
 import DoctorsPage from './pages/doctors/DoctorsPage'
+import HospitalAdminPage from './pages/hospitals/HospitalAdminPage'
 import HospitalsPage from './pages/hospitals/HospitalsPage'
 import LabTestCatalogPage from './pages/lab/LabTestCatalogPage'
 import AppointmentsPage from './pages/operations/AppointmentsPage'
 import ConsultationRecordsPage from './pages/operations/ConsultationRecordsPage'
 import LabReportsPage from './pages/operations/LabReportsPage'
+import PatientBillingPage from './pages/operations/PatientBillingPage'
 import PatientDirectoryPage from './pages/operations/PatientDirectoryPage'
 import PrescriptionsPage from './pages/operations/PrescriptionsPage'
 import TestOrdersPage from './pages/operations/TestOrdersPage'
@@ -42,6 +44,7 @@ import SubAdminsPage from './pages/users/SubAdminsPage'
 
 const PROTECTED_ROUTES = [
   { path: 'dashboard', Component: DashboardPage },
+  { path: 'hospital-admin', Component: HospitalAdminPage },
   { path: 'hospitals', Component: HospitalsPage },
   { path: 'departments', Component: DepartmentsPage },
   { path: 'doctors', Component: DoctorsPage },
@@ -51,6 +54,7 @@ const PROTECTED_ROUTES = [
   { path: 'staff-credentials', Component: StaffCredentialsPage },
   { path: 'appointments', Component: AppointmentsPage },
   { path: 'patients', Component: PatientDirectoryPage },
+  { path: 'patient-billing', Component: PatientBillingPage },
   { path: 'consultations', Component: ConsultationRecordsPage },
   { path: 'prescriptions', Component: PrescriptionsPage },
   { path: 'test-orders', Component: TestOrdersPage },

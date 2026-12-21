@@ -101,7 +101,9 @@ function HospitalsPage({ onNavigate, currentUser }) {
               ...h,
               usersCount: (h.usersCount || 0) + 1,
               subAdminsCount:
-                userPayload.role === 'Sub Admin'
+                ['Hospital Admin', 'Sub Admin', 'Sub-Admin'].includes(
+                  userPayload.role
+                )
                   ? (h.subAdminsCount || 0) + 1
                   : h.subAdminsCount || 0,
             }
@@ -193,7 +195,7 @@ function HospitalsPage({ onNavigate, currentUser }) {
                 <th className="whitespace-nowrap py-3 px-3">Contact</th>
                 <th className="whitespace-nowrap py-3 px-3">Doctors</th>
                 <th className="whitespace-nowrap py-3 px-3">
-                  Sub-Admins / Staff
+                  Hospital Admins / Staff
                 </th>
                 <th className="whitespace-nowrap py-3 px-3">Status</th>
                 <th className="whitespace-nowrap py-3 pl-3 pr-4 text-right">
@@ -245,7 +247,7 @@ function HospitalsPage({ onNavigate, currentUser }) {
                       </span>
                     </td>
                     <td className="whitespace-nowrap py-3.5 px-3 text-[#374151]">
-                      {h.subAdminsCount ?? 0} Sub-Admins · {h.usersCount ?? 0}{' '}
+                      {h.subAdminsCount ?? 0} Admins · {h.usersCount ?? 0}{' '}
                       Total
                     </td>
                     <td className="whitespace-nowrap py-3.5 px-3">
@@ -266,7 +268,7 @@ function HospitalsPage({ onNavigate, currentUser }) {
                           onClick={() => setSubAdminTargetHospital(h)}
                           className="whitespace-nowrap rounded-lg border border-[#dfece8] bg-[#f8fcfa] px-2.5 py-1 text-[12px] font-semibold text-[#00a878] hover:bg-[#eaf7f3] transition cursor-pointer"
                         >
-                          + Sub-Admin
+                          + Hospital Admin
                         </button>
                         {isGlobalAdmin && (
                           <>
@@ -315,10 +317,7 @@ function HospitalsPage({ onNavigate, currentUser }) {
       {subAdminTargetHospital && (
         <UserModal
           initialData={{
-            role:
-              roles.find((r) => r.name === 'Sub Admin')?.name ||
-              roles[0]?.name ||
-              'Sub Admin',
+            role: 'Hospital Admin',
             hospitalId: subAdminTargetHospital.id,
             department: 'Administration',
             status: 'Active',

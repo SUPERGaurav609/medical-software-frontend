@@ -57,19 +57,8 @@ function Topbar({ currentUser, onToggleSidebar, onOpenProfile }) {
         </div>
       </div>
 
-      {/* Right: Notification + Admin Profile */}
+      {/* Right: Admin Profile */}
       <div className="flex items-center gap-4">
-        <button
-          type="button"
-          aria-label="Notifications"
-          className="relative flex h-9 w-9 items-center justify-center rounded-full text-[#374151] hover:bg-[#eff8f5] transition cursor-pointer"
-        >
-          <NavIcon name="bell" className="h-5 w-5" />
-          <span className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#ef4444] px-1 text-[10px] font-bold text-white">
-            2
-          </span>
-        </button>
-
         <button
           type="button"
           onClick={onOpenProfile}

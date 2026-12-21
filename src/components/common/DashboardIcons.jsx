@@ -5,6 +5,13 @@ const iconMap = {
       <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
     </>
   ),
+  wallet: (
+    <>
+      <rect x="2" y="6" width="20" height="14" rx="2" />
+      <path d="M16 13h4" />
+      <path d="M4 6V5a2 2 0 0 1 2-2h12" />
+    </>
+  ),
   building: (
     <>
       <rect x="4" y="3" width="16" height="18" rx="2" />

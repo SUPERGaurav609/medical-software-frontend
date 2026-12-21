@@ -6,18 +6,21 @@ import {
   toggleDepartmentStatus,
   updateDepartment,
 } from '../../api/departmentApi'
+import { fetchHospitals } from '../../api/hospitalApi'
 import ConfirmModal from '../../components/common/ConfirmModal'
 import { NavIcon } from '../../components/common/DashboardIcons'
 import DepartmentModal from '../../components/departments/DepartmentModal'
 
 const ITEMS_PER_PAGE = 7
 
-function DepartmentsPage({ onNavigate }) {
+function DepartmentsPage({ onNavigate, currentUser }) {
   const [departments, setDepartments] = useState([])
+  const [hospitals, setHospitals] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const [searchQuery, setSearchQuery] = useState('')
+  const [hospitalFilter, setHospitalFilter] = useState('All')
   const [statusFilter, setStatusFilter] = useState('All')
   const [currentPage, setCurrentPage] = useState(1)
 
@@ -27,10 +30,14 @@ function DepartmentsPage({ onNavigate }) {
 
   useEffect(() => {
     let active = true
-    fetchDepartments()
-      .then((res) => {
+    Promise.all([
+      fetchDepartments(),
+      fetchHospitals().catch(() => ({ hospitals: [] })),
+    ])
+      .then(([deptRes, hospRes]) => {
         if (!active) return
-        setDepartments(res.departments ?? [])
+        setDepartments(deptRes.departments ?? [])
+        setHospitals(hospRes.hospitals ?? [])
       })
       .catch((err) => {
         if (!active) return
@@ -47,16 +54,19 @@ function DepartmentsPage({ onNavigate }) {
   const filteredDepartments = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
     return departments.filter((dept) => {
+      const matchesHospital =
+        hospitalFilter === 'All' || dept.hospitalId === hospitalFilter
       const matchesStatus =
         statusFilter === 'All' || dept.status === statusFilter
       const matchesQuery =
         !query ||
         dept.name.toLowerCase().includes(query) ||
         dept.code.toLowerCase().includes(query) ||
-        dept.description.toLowerCase().includes(query)
-      return matchesStatus && matchesQuery
+        dept.description.toLowerCase().includes(query) ||
+        (dept.hospitalName || '').toLowerCase().includes(query)
+      return matchesHospital && matchesStatus && matchesQuery
     })
-  }, [departments, searchQuery, statusFilter])
+  }, [departments, searchQuery, hospitalFilter, statusFilter])
 
   const totalPages = Math.max(
     1,
@@ -193,35 +203,63 @@ function DepartmentsPage({ onNavigate }) {
             />
           </div>
 
-          <div className="relative w-full sm:w-44">
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value)
-                setCurrentPage(1)
-              }}
-              aria-label="Filter by status"
-              className="w-full appearance-none rounded-xl border border-[#e2eeeb] bg-[#f8fcfa] py-2 pl-3.5 pr-9 text-[13px] font-medium text-[#2c3e3d] focus:border-[#00a878] focus:bg-white focus:outline-none cursor-pointer"
-            >
-              <option value="All">All Status</option>
-              <option value="Active">Active</option>
-              <option value="Inactive">Inactive</option>
-            </select>
-            <NavIcon
-              name="chevron-down"
-              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5c6d70]"
-            />
+          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
+            {!currentUser?.hospitalId && hospitals.length > 0 && (
+              <div className="relative w-full sm:w-52">
+                <select
+                  value={hospitalFilter}
+                  onChange={(e) => {
+                    setHospitalFilter(e.target.value)
+                    setCurrentPage(1)
+                  }}
+                  aria-label="Filter by branch"
+                  className="w-full appearance-none rounded-xl border border-[#e2eeeb] bg-[#f8fcfa] py-2 pl-3.5 pr-9 text-[13px] font-medium text-[#2c3e3d] focus:border-[#00a878] focus:bg-white focus:outline-none cursor-pointer"
+                >
+                  <option value="All">All Branches</option>
+                  {hospitals.map((h) => (
+                    <option key={h.id} value={h.id}>
+                      {h.name} ({h.code})
+                    </option>
+                  ))}
+                </select>
+                <NavIcon
+                  name="chevron-down"
+                  className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5c6d70]"
+                />
+              </div>
+            )}
+
+            <div className="relative w-full sm:w-44">
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value)
+                  setCurrentPage(1)
+                }}
+                aria-label="Filter by status"
+                className="w-full appearance-none rounded-xl border border-[#e2eeeb] bg-[#f8fcfa] py-2 pl-3.5 pr-9 text-[13px] font-medium text-[#2c3e3d] focus:border-[#00a878] focus:bg-white focus:outline-none cursor-pointer"
+              >
+                <option value="All">All Status</option>
+                <option value="Active">Active</option>
+                <option value="Inactive">Inactive</option>
+              </select>
+              <NavIcon
+                name="chevron-down"
+                className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#5c6d70]"
+              />
+            </div>
           </div>
         </div>
 
         {/* Table */}
         <div className="overflow-x-auto rounded-xl border border-[#e8f1ee]">
-          <table className="w-full min-w-[680px] text-left border-collapse">
+          <table className="w-full min-w-[760px] text-left border-collapse">
             <thead>
               <tr className="bg-[#f4f9f7] border-b border-[#e8f1ee] text-[12px] font-semibold text-[#2c3e3d] whitespace-nowrap">
                 <th className="py-3 pl-4 pr-3 w-12">#</th>
                 <th className="py-3 px-3">Department Name</th>
                 <th className="py-3 px-3">Code</th>
+                <th className="py-3 px-3">Branch / Hospital</th>
                 <th className="py-3 px-3">Description</th>
                 <th className="py-3 px-3">Status</th>
                 <th className="py-3 pl-3 pr-4 text-right">Actions</th>
@@ -231,7 +269,7 @@ function DepartmentsPage({ onNavigate }) {
               {loading ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="py-10 text-center text-[13.5px] text-[#5c6d70]"
                   >
                     Loading departments...
@@ -240,7 +278,7 @@ function DepartmentsPage({ onNavigate }) {
               ) : paginatedDepartments.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={7}
                     className="py-10 text-center text-[13.5px] text-[#5c6d70]"
                   >
                     No departments found matching your criteria.
@@ -260,6 +298,11 @@ function DepartmentsPage({ onNavigate }) {
                     </td>
                     <td className="py-3.5 px-3 font-medium text-[#4b5563] whitespace-nowrap">
                       {dept.code}
+                    </td>
+                    <td className="py-3.5 px-3 whitespace-nowrap">
+                      <span className="inline-flex rounded-lg bg-[#eff8f5] px-2.5 py-0.5 text-[12px] font-semibold text-[#0f766e]">
+                        {dept.hospitalName || 'All Branches'}
+                      </span>
                     </td>
                     <td className="py-3.5 px-3 text-[#4b5563]">
                       {dept.description}
@@ -361,6 +404,9 @@ function DepartmentsPage({ onNavigate }) {
           key={editingDepartment?.id ?? 'new'}
           initialData={editingDepartment}
           existingCodes={departments.map((d) => d.code)}
+          hospitals={hospitals}
+          currentUser={currentUser}
+          defaultHospitalId={hospitalFilter}
           onClose={() => {
             setIsModalOpen(false)
             setEditingDepartment(null)

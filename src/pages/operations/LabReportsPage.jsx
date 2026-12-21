@@ -10,10 +10,12 @@ import {
   deleteLabReport,
 } from '../../api/labReportApi'
 import { fetchLabTests } from '../../api/labTestApi'
+import { fetchPatients } from '../../api/patientApi'
 import { printSlipDocument } from '../../utils/printDocument'
 
 function LabReportsPage({ onNavigate }) {
   const [reports, setReports] = useState([])
+  const [patients, setPatients] = useState([])
   const [labTests, setLabTests] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -31,11 +33,16 @@ function LabReportsPage({ onNavigate }) {
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchLabReports(), fetchLabTests()])
-      .then(([rptRes, testRes]) => {
+    Promise.all([
+      fetchLabReports(),
+      fetchLabTests(),
+      fetchPatients().catch(() => ({ patients: [] })),
+    ])
+      .then(([rptRes, testRes, patRes]) => {
         if (!active) return
         setReports(rptRes.labReports || [])
         setLabTests(testRes.labTests || testRes.tests || [])
+        setPatients(patRes.patients || [])
       })
       .catch((err) => {
         if (!active) return
@@ -568,6 +575,7 @@ function LabReportsPage({ onNavigate }) {
       {modalMode && (
         <LabReportModal
           report={modalMode === 'edit' ? editingReport : null}
+          patients={patients}
           labTests={labTests}
           onClose={() => {
             setModalMode(null)

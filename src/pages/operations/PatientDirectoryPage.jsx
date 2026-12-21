@@ -9,6 +9,7 @@ import {
 import ConfirmModal from '../../components/common/ConfirmModal'
 import { NavIcon } from '../../components/common/DashboardIcons'
 import DetailViewModal from '../../components/operations/DetailViewModal'
+import PatientBillModal from '../../components/operations/PatientBillModal'
 import PatientModal from '../../components/operations/PatientModal'
 
 function PatientDirectoryPage({ onNavigate }) {
@@ -22,6 +23,7 @@ function PatientDirectoryPage({ onNavigate }) {
   const [editingPatient, setEditingPatient] = useState(null)
   const [deletingPatient, setDeletingPatient] = useState(null)
   const [viewingPatient, setViewingPatient] = useState(null)
+  const [billingPatient, setBillingPatient] = useState(null)
 
   useEffect(() => {
     let active = true
@@ -254,6 +256,14 @@ function PatientDirectoryPage({ onNavigate }) {
                       <div className="flex items-center justify-end gap-2">
                         <button
                           type="button"
+                          onClick={() => setBillingPatient(p)}
+                          title={`Generate Bill for ${p.name}`}
+                          className="rounded-lg border border-[#d6ede7] bg-[#f4fbf8] px-2.5 py-1 text-[11.5px] font-semibold text-[#0f766e] hover:bg-[#e3f7ef] transition cursor-pointer"
+                        >
+                          Bill ₹
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setViewingPatient(p)}
                           aria-label={`View ${p.name}`}
                           className="flex h-8 w-8 items-center justify-center rounded-lg text-[#0f766e] hover:bg-[#e4f7f1] transition cursor-pointer"
@@ -342,6 +352,13 @@ function PatientDirectoryPage({ onNavigate }) {
             </div>
           </div>
         </DetailViewModal>
+      )}
+
+      {billingPatient && (
+        <PatientBillModal
+          initialPatient={billingPatient}
+          onClose={() => setBillingPatient(null)}
+        />
       )}
     </div>
   )

@@ -3,6 +3,7 @@ import { NavIcon } from '../common/DashboardIcons'
 
 function AppointmentModal({
   initialData,
+  patients = [],
   doctors = [],
   departments = [],
   onClose,
@@ -30,6 +31,15 @@ function AppointmentModal({
   const [status, setStatus] = useState(initialData?.status ?? 'Scheduled')
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
+
+  const handlePatientChange = (selectedName) => {
+    setPatientName(selectedName)
+    setError('')
+    const matched = patients.find((p) => p.name === selectedName)
+    if (matched?.phone) {
+      setPhone(matched.phone)
+    }
+  }
 
   const handleDoctorChange = (selectedName) => {
     setDoctorName(selectedName)
@@ -101,17 +111,39 @@ function AppointmentModal({
               <label className="block text-[12px] font-semibold text-[#2c3e3d] mb-1">
                 Patient Name <span className="text-rose-500">*</span>
               </label>
-              <input
-                type="text"
-                required
-                value={patientName}
-                onChange={(e) => {
-                  setPatientName(e.target.value)
-                  setError('')
-                }}
-                placeholder="e.g. Amit Kumar"
-                className="w-full rounded-xl border border-[#dfece8] bg-[#f8fcfa] px-3.5 py-2 text-[13.5px] text-[#111827] focus:border-[#00a878] focus:bg-white focus:outline-none"
-              />
+              {patients.length > 0 ? (
+                <select
+                  required
+                  value={patientName}
+                  onChange={(e) => handlePatientChange(e.target.value)}
+                  aria-label="Patient Name"
+                  className="w-full rounded-xl border border-[#dfece8] bg-[#f8fcfa] px-3.5 py-2 text-[13.5px] text-[#111827] focus:border-[#00a878] focus:bg-white focus:outline-none cursor-pointer"
+                >
+                  <option value="">-- Select Patient --</option>
+                  {patientName &&
+                    !patients.some((p) => p.name === patientName) && (
+                      <option value={patientName}>{patientName}</option>
+                    )}
+                  {patients.map((pat) => (
+                    <option key={pat.id} value={pat.name}>
+                      {pat.name}
+                      {pat.uhid ? ` (${pat.uhid})` : ''}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  type="text"
+                  required
+                  value={patientName}
+                  onChange={(e) => {
+                    setPatientName(e.target.value)
+                    setError('')
+                  }}
+                  placeholder="e.g. Amit Kumar"
+                  className="w-full rounded-xl border border-[#dfece8] bg-[#f8fcfa] px-3.5 py-2 text-[13.5px] text-[#111827] focus:border-[#00a878] focus:bg-white focus:outline-none"
+                />
+              )}
             </div>
 
             <div>

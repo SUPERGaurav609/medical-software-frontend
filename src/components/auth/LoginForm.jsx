@@ -28,16 +28,16 @@ function LoginForm({ onSubmit, loading = false, error = '' }) {
           {error}
         </div>
       )}
-      {/* Email Field */}
+      {/* Email or Mobile Field */}
       <div className="flex items-center gap-3 rounded-xl bg-white border border-[#e3ecea] px-3.5 py-2.5 shadow-[0_2px_10px_rgba(15,118,110,0.04)] transition focus-within:border-[#00a878] focus-within:ring-2 focus-within:ring-[#00a878]/15">
         <MailIcon className="h-5 w-5 shrink-0 text-[#0f766e]" />
         <input
-          type="email"
+          type="text"
           required
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          placeholder="admin@hospital.com"
-          aria-label="Email address"
+          placeholder="Email or Mobile Number"
+          aria-label="Email or Mobile Number"
           className="w-full bg-transparent text-[14.5px] text-[#111827] placeholder:text-[#6b7280] focus:outline-none"
         />
       </div>

@@ -4,17 +4,8 @@ import AuthBackground from '../../components/auth/AuthBackground'
 import LoginForm from '../../components/auth/LoginForm'
 import BrandLogo from '../../components/common/BrandLogo'
 
-const PORTAL_OPTIONS = [
-  { id: 'Admin', label: 'Admin' },
-  { id: 'Patient', label: 'Patient' },
-  { id: 'Hospital', label: 'Hospital' },
-  { id: 'Lab', label: 'Laboratory' },
-]
-
 function LoginPage({ onLoginSuccess }) {
-  const [portal, setPortal] = useState('Admin')
-  const [hospitalSubRole, setHospitalSubRole] = useState('Doctor')
-  const [patientMode, setPatientMode] = useState('login') // 'login' | 'register'
+  const [mode, setMode] = useState('login') // 'login' | 'register'
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
@@ -27,13 +18,12 @@ function LoginPage({ onLoginSuccess }) {
   const [regBloodGroup, setRegBloodGroup] = useState('O+')
   const [regPassword, setRegPassword] = useState('')
 
-  const activeRole = portal === 'Hospital' ? hospitalSubRole : portal
-
   const handleLogin = async ({ email, password }) => {
     setError('')
     setLoading(true)
     try {
-      const data = await loginAdmin({ email, password, role: activeRole })
+      const identifier = String(email || '').trim()
+      const data = await loginAdmin({ identifier, email: identifier, password })
       if (onLoginSuccess) {
         onLoginSuccess(data)
       }
@@ -72,14 +62,6 @@ function LoginPage({ onLoginSuccess }) {
     }
   }
 
-  const portalSubtitle = {
-    Admin: 'Manage hospitals, staff, permissions, reports and full operations.',
-    Patient: 'Book appointments, track live OPD queue, view prescriptions & lab reports.',
-    Doctor: 'Manage OPD consultations, queue timing, prescriptions and lab orders.',
-    Reception: 'Register patients, book OPD slots, check-in queue and print token slips.',
-    Lab: 'Track specimen pipeline, enter test results and publish lab reports.',
-  }[activeRole]
-
   return (
     <div className="min-h-screen w-full bg-[#eef7f4] flex items-center justify-center p-3 sm:p-4 font-sans antialiased">
       <div className="relative w-full max-w-[440px] overflow-hidden rounded-[26px] bg-gradient-to-b from-white via-[#f9fdfc] to-[#eef8f5] border border-[#dfeeea] shadow-[0_24px_60px_rgba(12,107,92,0.10)] px-6 pt-6 pb-8 sm:px-8">
@@ -91,98 +73,15 @@ function LoginPage({ onLoginSuccess }) {
           </div>
 
           <h1 className="text-[22px] font-bold tracking-tight text-[#0b1315] text-center mb-1">
-            {activeRole === 'Lab' ? 'Laboratory' : activeRole} Panel
+            {mode === 'register' ? 'Patient Registration' : 'Sign In'}
           </h1>
-          <p className="text-[12.5px] leading-relaxed text-[#5c6d70] text-center max-w-[320px] mb-4">
-            {portalSubtitle}
+          <p className="text-[12.5px] leading-relaxed text-[#5c6d70] text-center max-w-[320px] mb-5">
+            {mode === 'register'
+              ? 'Create your patient account to book appointments & view reports.'
+              : 'Enter your Email or Mobile Number & Password to access your dashboard.'}
           </p>
 
-          {/* Portal Selector */}
-          <div className="w-full grid grid-cols-4 gap-1.5 rounded-xl bg-[#e9f5f1] p-1 mb-3">
-            {PORTAL_OPTIONS.map((opt) => {
-              const active = portal === opt.id
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  onClick={() => {
-                    setPortal(opt.id)
-                    setError('')
-                    if (opt.id !== 'Patient') setPatientMode('login')
-                  }}
-                  className={`rounded-lg py-2 text-[12px] font-bold transition cursor-pointer ${
-                    active
-                      ? 'bg-[#00a878] text-white shadow-sm'
-                      : 'text-[#355551] hover:bg-white/60'
-                  }`}
-                >
-                  {opt.label}
-                </button>
-              )
-            })}
-          </div>
-
-          {/* Hospital Sub-roles: 2.1 Doctor | 2.2 Reception */}
-          {portal === 'Hospital' && (
-            <div className="w-full grid grid-cols-2 gap-2 mb-3">
-              {['Doctor', 'Reception'].map((sub) => {
-                const active = hospitalSubRole === sub
-                return (
-                  <button
-                    key={sub}
-                    type="button"
-                    onClick={() => {
-                      setHospitalSubRole(sub)
-                      setError('')
-                    }}
-                    className={`rounded-xl border py-2 text-[12.5px] font-bold transition cursor-pointer ${
-                      active
-                        ? 'border-[#00a878] bg-[#e3f7ef] text-[#047857]'
-                        : 'border-[#dceae6] bg-white text-[#475569] hover:border-[#00a878]/50'
-                    }`}
-                  >
-                    {sub}
-                  </button>
-                )
-              })}
-            </div>
-          )}
-
-          {/* Patient Login / Register Toggle */}
-          {portal === 'Patient' && (
-            <div className="w-full grid grid-cols-2 gap-2 mb-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setPatientMode('login')
-                  setError('')
-                }}
-                className={`rounded-xl border py-2 text-[12.5px] font-bold transition cursor-pointer ${
-                  patientMode === 'login'
-                    ? 'border-[#00a878] bg-[#e3f7ef] text-[#047857]'
-                    : 'border-[#dceae6] bg-white text-[#475569]'
-                }`}
-              >
-                Patient Login
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setPatientMode('register')
-                  setError('')
-                }}
-                className={`rounded-xl border py-2 text-[12.5px] font-bold transition cursor-pointer ${
-                  patientMode === 'register'
-                    ? 'border-[#00a878] bg-[#e3f7ef] text-[#047857]'
-                    : 'border-[#dceae6] bg-white text-[#475569]'
-                }`}
-              >
-                New Patient Register
-              </button>
-            </div>
-          )}
-
-          {portal === 'Patient' && patientMode === 'register' ? (
+          {mode === 'register' ? (
             <form onSubmit={handlePatientRegister} className="w-full space-y-2.5">
               {error && (
                 <div className="rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2 text-[12.5px] font-medium text-rose-700 text-center">
@@ -258,17 +157,40 @@ function LoginPage({ onLoginSuccess }) {
               >
                 {loading ? 'Creating Account...' : 'Register & Enter Patient Panel'}
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login')
+                  setError('')
+                }}
+                className="w-full pt-1 text-center text-[13px] font-semibold text-[#008f6b] hover:underline cursor-pointer"
+              >
+                Already have an account? Back to Login
+              </button>
             </form>
           ) : (
-            <LoginForm
-              onSubmit={handleLogin}
-              loading={loading}
-              error={error}
-            />
+            <>
+              <LoginForm
+                onSubmit={handleLogin}
+                loading={loading}
+                error={error}
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('register')
+                  setError('')
+                }}
+                className="mt-3.5 text-[13px] font-medium text-[#5c6d70] hover:text-[#008f6b] cursor-pointer"
+              >
+                New Patient?{' '}
+                <span className="font-bold text-[#009b72]">Register Here</span>
+              </button>
+            </>
           )}
 
           <p className="mt-4 text-[11.5px] leading-relaxed text-[#6b7c80] text-center max-w-[260px]">
-            Role-based access powered by Bhuj Enterprises Healthcare Platform.
+            Powered by Bhuj Enterprises Healthcare Platform.
           </p>
         </div>
       </div>

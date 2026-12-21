@@ -3,15 +3,15 @@ import { resolveMediaUrl } from '../../api/client'
 import { PERMISSION_MODULES } from '../../constants/permissionModules'
 import { NavIcon } from '../common/DashboardIcons'
 
-function buildDefaultPermissions(existing) {
+function buildDefaultPermissions(existing, enableAll = false) {
   const base = {}
   for (const mod of PERMISSION_MODULES) {
     const prev = existing?.[mod.id]
     base[mod.id] = {
-      view: prev ? Boolean(prev.view) : mod.id === 'dashboard',
-      create: prev ? Boolean(prev.create) : false,
-      edit: prev ? Boolean(prev.edit) : false,
-      delete: prev ? Boolean(prev.delete) : false,
+      view: prev ? Boolean(prev.view) : enableAll ? true : mod.id === 'dashboard',
+      create: prev ? Boolean(prev.create) : enableAll,
+      edit: prev ? Boolean(prev.edit) : enableAll,
+      delete: prev ? Boolean(prev.delete) : enableAll,
     }
   }
   return base
@@ -58,15 +58,20 @@ function UserModal({
   )
   const [removeAvatar, setRemoveAvatar] = useState(false)
   const [permissions, setPermissions] = useState(() =>
-    buildDefaultPermissions(initialData?.permissions),
+    buildDefaultPermissions(
+      initialData?.permissions,
+      (fixedRole || initialData?.role) === 'Hospital Admin' &&
+        !initialData?.permissions,
+    ),
   )
 
   useEffect(() => {
-    if (!avatarFile) return
-    const objectUrl = URL.createObjectURL(avatarFile)
-    setAvatarPreview(objectUrl)
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [avatarFile])
+    return () => {
+      if (avatarPreview && avatarPreview.startsWith('blob:')) {
+        URL.revokeObjectURL(avatarPreview)
+      }
+    }
+  }, [avatarPreview])
   const [error, setError] = useState('')
   const [saving, setSaving] = useState(false)
 
@@ -245,6 +250,7 @@ function UserModal({
                       const file = e.target.files?.[0]
                       if (file) {
                         setAvatarFile(file)
+                        setAvatarPreview(URL.createObjectURL(file))
                         setRemoveAvatar(false)
                       }
                     }}
@@ -362,7 +368,13 @@ function UserModal({
                 <select
                   required
                   value={role}
-                  onChange={(e) => setRole(e.target.value)}
+                  onChange={(e) => {
+                    const nextRole = e.target.value
+                    setRole(nextRole)
+                    if (nextRole === 'Hospital Admin' && !isEditing) {
+                      setPermissions(buildDefaultPermissions(null, true))
+                    }
+                  }}
                   className="w-full rounded-xl border border-[#dfece8] bg-[#f8fcfa] px-3.5 py-2 text-[13.5px] text-[#111827] focus:border-[#00a878] focus:bg-white focus:outline-none cursor-pointer"
                 >
                   {(() => {
@@ -370,17 +382,27 @@ function UserModal({
                       roles.length > 0
                         ? roles
                         : [
+                            { name: 'Hospital Admin' },
                             { name: 'Doctor' },
                             { name: 'Reception' },
                             { name: 'Lab' },
                             { name: 'Patient' },
                           ]
-                    const hasReception = baseRoles.some(
-                      (r) => (r.name || '').toLowerCase() === 'reception'
-                    )
-                    const mergedRoles = hasReception
-                      ? baseRoles
-                      : [...baseRoles, { name: 'Reception' }]
+                    let mergedRoles = [...baseRoles]
+                    if (
+                      !mergedRoles.some(
+                        (r) => (r.name || '').toLowerCase() === 'hospital admin'
+                      )
+                    ) {
+                      mergedRoles = [{ name: 'Hospital Admin' }, ...mergedRoles]
+                    }
+                    if (
+                      !mergedRoles.some(
+                        (r) => (r.name || '').toLowerCase() === 'reception'
+                      )
+                    ) {
+                      mergedRoles = [...mergedRoles, { name: 'Reception' }]
+                    }
                     return mergedRoles.map((r) => (
                       <option key={r.id || r.name} value={r.name}>
                         {r.name}

@@ -1,8 +1,25 @@
 import { useState } from 'react'
 import { NavIcon } from '../common/DashboardIcons'
 
-function DepartmentModal({ initialData, existingCodes, onClose, onSave }) {
+function DepartmentModal({
+  initialData,
+  existingCodes,
+  hospitals = [],
+  currentUser,
+  defaultHospitalId = '',
+  onClose,
+  onSave,
+}) {
   const isEditing = Boolean(initialData)
+  const isHospitalScoped = Boolean(currentUser?.hospitalId)
+
+  const [hospitalId, setHospitalId] = useState(
+    initialData?.hospitalId ||
+      currentUser?.hospitalId ||
+      (defaultHospitalId && defaultHospitalId !== 'All'
+        ? defaultHospitalId
+        : ''),
+  )
   const [name, setName] = useState(initialData?.name ?? '')
   const [code, setCode] = useState(initialData?.code ?? '')
   const [description, setDescription] = useState(initialData?.description ?? '')
@@ -15,6 +32,11 @@ function DepartmentModal({ initialData, existingCodes, onClose, onSave }) {
     const trimmedName = name.trim()
     const trimmedCode = code.trim().toUpperCase()
     const trimmedDesc = description.trim()
+
+    if (!isHospitalScoped && hospitals.length > 0 && !hospitalId) {
+      setError('Please select a Hospital / Branch first.')
+      return
+    }
 
     if (!trimmedName || !trimmedCode) {
       setError('Department name and code are required.')
@@ -36,6 +58,7 @@ function DepartmentModal({ initialData, existingCodes, onClose, onSave }) {
     try {
       await onSave({
         id: initialData?.id,
+        hospitalId: hospitalId || null,
         name: trimmedName,
         code: trimmedCode,
         description: trimmedDesc || `${trimmedName} Department`,
@@ -59,8 +82,8 @@ function DepartmentModal({ initialData, existingCodes, onClose, onSave }) {
             </h2>
             <p className="text-[12.5px] text-[#5c6d70] mt-0.5">
               {isEditing
-                ? 'Update clinical department details below.'
-                : 'Create a new clinical department for your hospital.'}
+                ? 'Update branch and clinical department details below.'
+                : 'First select the hospital branch, then enter department details.'}
             </p>
           </div>
           <button
@@ -80,6 +103,39 @@ function DepartmentModal({ initialData, existingCodes, onClose, onSave }) {
               {error}
             </div>
           )}
+
+          {/* Step 1: Select Hospital / Branch */}
+          <div>
+            <label className="block text-[12.5px] font-semibold text-[#2c3e3d] mb-1.5">
+              Select Branch / Hospital <span className="text-rose-500">*</span>
+            </label>
+            {isHospitalScoped ? (
+              <input
+                type="text"
+                readOnly
+                value={currentUser?.hospitalName || 'Assigned Branch'}
+                className="w-full rounded-xl border border-[#dfece8] bg-[#eef5f3] px-3.5 py-2.5 text-[13.5px] font-semibold text-[#0f766e] focus:outline-none"
+              />
+            ) : (
+              <select
+                required={hospitals.length > 0}
+                value={hospitalId}
+                onChange={(e) => {
+                  setHospitalId(e.target.value)
+                  setError('')
+                }}
+                aria-label="Select Branch"
+                className="w-full rounded-xl border border-[#dfece8] bg-[#f8fcfa] px-3.5 py-2.5 text-[13.5px] font-medium text-[#111827] focus:border-[#00a878] focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#00a878]/15 cursor-pointer"
+              >
+                <option value="">-- Choose Hospital Branch --</option>
+                {hospitals.map((h) => (
+                  <option key={h.id} value={h.id}>
+                    {h.name} ({h.code}){h.city ? ` · ${h.city}` : ''}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
 
           <div>
             <label className="block text-[12.5px] font-semibold text-[#2c3e3d] mb-1.5">

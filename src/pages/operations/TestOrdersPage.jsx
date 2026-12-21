@@ -10,6 +10,7 @@ import {
 } from '../../api/testOrderApi'
 import { fetchLabTests } from '../../api/labTestApi'
 import { fetchDoctors } from '../../api/doctorApi'
+import { fetchPatients } from '../../api/patientApi'
 
 const NEXT_STAGE = {
   Requested: 'Accepted',
@@ -36,6 +37,7 @@ const PRIORITY_BADGE = {
 
 function TestOrdersPage({ onNavigate }) {
   const [orders, setOrders] = useState([])
+  const [patients, setPatients] = useState([])
   const [labTests, setLabTests] = useState([])
   const [doctors, setDoctors] = useState([])
   const [loading, setLoading] = useState(true)
@@ -49,12 +51,18 @@ function TestOrdersPage({ onNavigate }) {
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchTestOrders(), fetchLabTests(), fetchDoctors()])
-      .then(([ordRes, testRes, docRes]) => {
+    Promise.all([
+      fetchTestOrders(),
+      fetchLabTests(),
+      fetchDoctors(),
+      fetchPatients().catch(() => ({ patients: [] })),
+    ])
+      .then(([ordRes, testRes, docRes, patRes]) => {
         if (!active) return
         setOrders(ordRes.testOrders || [])
         setLabTests(testRes.labTests || testRes.tests || [])
         setDoctors(docRes.doctors || [])
+        setPatients(patRes.patients || [])
       })
       .catch((err) => {
         if (!active) return
@@ -347,6 +355,7 @@ function TestOrdersPage({ onNavigate }) {
       {modalMode && (
         <TestOrderModal
           order={modalMode === 'edit' ? editingOrder : null}
+          patients={patients}
           labTests={labTests}
           doctors={doctors}
           onClose={() => {

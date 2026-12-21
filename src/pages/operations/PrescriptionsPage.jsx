@@ -10,10 +10,12 @@ import {
   deletePrescription,
 } from '../../api/prescriptionApi'
 import { fetchDoctors } from '../../api/doctorApi'
+import { fetchPatients } from '../../api/patientApi'
 import { printSlipDocument } from '../../utils/printDocument'
 
 function PrescriptionsPage({ onNavigate }) {
   const [prescriptions, setPrescriptions] = useState([])
+  const [patients, setPatients] = useState([])
   const [doctors, setDoctors] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -26,11 +28,16 @@ function PrescriptionsPage({ onNavigate }) {
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchPrescriptions(), fetchDoctors()])
-      .then(([rxRes, docRes]) => {
+    Promise.all([
+      fetchPrescriptions(),
+      fetchDoctors(),
+      fetchPatients().catch(() => ({ patients: [] })),
+    ])
+      .then(([rxRes, docRes, patRes]) => {
         if (!active) return
         setPrescriptions(rxRes.prescriptions || [])
         setDoctors(docRes.doctors || [])
+        setPatients(patRes.patients || [])
       })
       .catch((err) => {
         if (!active) return
@@ -392,6 +399,7 @@ function PrescriptionsPage({ onNavigate }) {
       {modalMode && (
         <PrescriptionModal
           prescription={modalMode === 'edit' ? editingRx : null}
+          patients={patients}
           doctors={doctors}
           onClose={() => {
             setModalMode(null)

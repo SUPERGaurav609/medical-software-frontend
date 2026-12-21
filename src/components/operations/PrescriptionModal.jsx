@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { NavIcon } from '../common/DashboardIcons'
+import { PatientSelect } from './PatientSelect'
 
 const inputCls =
   'w-full rounded-[10px] border border-[#cde0db] bg-[#f8fbfa] px-3.5 py-2.5 text-[14px] text-[#0f172a] outline-none focus:border-[#00a878] focus:bg-white'
@@ -8,6 +9,7 @@ const EMPTY_MED = { name: '', dosage: '', duration: '' }
 
 export function PrescriptionModal({
   prescription,
+  patients = [],
   doctors = [],
   onClose,
   onSave,
@@ -108,15 +110,12 @@ export function PrescriptionModal({
               <label className="mb-1.5 block text-[13px] font-medium text-[#334155]">
                 Patient Name
               </label>
-              <input
-                type="text"
+              <PatientSelect
                 value={form.patientName}
-                onChange={(e) =>
-                  setForm((p) => ({ ...p, patientName: e.target.value }))
-                }
+                patients={patients}
+                onChange={(val) => setForm((p) => ({ ...p, patientName: val }))}
                 placeholder="e.g. Amit Sharma"
                 className={inputCls}
-                required
               />
             </div>
 

@@ -7,6 +7,7 @@ import {
 } from '../../api/appointmentApi'
 import { fetchDepartments } from '../../api/departmentApi'
 import { fetchDoctors } from '../../api/doctorApi'
+import { fetchPatients } from '../../api/patientApi'
 import ConfirmModal from '../../components/common/ConfirmModal'
 import { NavIcon } from '../../components/common/DashboardIcons'
 import AppointmentModal from '../../components/operations/AppointmentModal'
@@ -22,6 +23,7 @@ const STATUS_BADGE = {
 
 function AppointmentsPage({ onNavigate }) {
   const [appointments, setAppointments] = useState([])
+  const [patients, setPatients] = useState([])
   const [doctors, setDoctors] = useState([])
   const [departments, setDepartments] = useState([])
   const [loading, setLoading] = useState(true)
@@ -37,12 +39,18 @@ function AppointmentsPage({ onNavigate }) {
 
   useEffect(() => {
     let active = true
-    Promise.all([fetchAppointments(), fetchDoctors(), fetchDepartments()])
-      .then(([apptRes, docRes, deptRes]) => {
+    Promise.all([
+      fetchAppointments(),
+      fetchDoctors(),
+      fetchDepartments(),
+      fetchPatients().catch(() => ({ patients: [] })),
+    ])
+      .then(([apptRes, docRes, deptRes, patRes]) => {
         if (!active) return
         setAppointments(apptRes.appointments ?? [])
         setDoctors(docRes.doctors ?? [])
         setDepartments(deptRes.departments ?? [])
+        setPatients(patRes.patients ?? [])
       })
       .catch((err) => {
         if (!active) return
@@ -306,6 +314,7 @@ function AppointmentsPage({ onNavigate }) {
         <AppointmentModal
           key={editingAppointment?.id ?? 'new'}
           initialData={editingAppointment}
+          patients={patients}
           doctors={doctors}
           departments={departments}
           onClose={() => {

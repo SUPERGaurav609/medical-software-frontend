@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { NavIcon } from '../common/DashboardIcons'
+import { PatientSelect } from './PatientSelect'
 
 const inputCls =
   'w-full rounded-xl border border-[#dfece8] bg-[#f8fcfa] px-3.5 py-2 text-[13.5px] text-[#111827] focus:border-[#00a878] focus:bg-white focus:outline-none'
 
 function TestOrderModal({
   order = null,
+  patients = [],
   labTests = [],
   doctors = [],
   onClose,
@@ -83,11 +85,10 @@ function TestOrderModal({
             <label className="block text-[12px] font-semibold text-[#2c3e3d] mb-1">
               Patient Name <span className="text-rose-500">*</span>
             </label>
-            <input
-              type="text"
-              required
+            <PatientSelect
               value={patientName}
-              onChange={(e) => setPatientName(e.target.value)}
+              patients={patients}
+              onChange={setPatientName}
               placeholder="e.g. Amit Kumar"
               className={inputCls}
             />

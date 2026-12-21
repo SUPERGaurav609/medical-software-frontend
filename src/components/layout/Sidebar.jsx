@@ -15,7 +15,7 @@ const TAB_TO_PERMISSION_KEY = {
 function canViewMenuItem(tabId, currentUser) {
   if (!currentUser) return true
   const portal = normalizePortalRole(currentUser.role)
-  if (portal !== 'Admin') {
+  if (portal !== 'Admin' && portal !== 'Hospital Admin') {
     return true
   }
   if (
@@ -25,7 +25,35 @@ function canViewMenuItem(tabId, currentUser) {
   ) {
     return true
   }
+  if (portal === 'Hospital Admin' && !currentUser.permissions) {
+    return tabId !== 'sub-admins'
+  }
   const permKey = TAB_TO_PERMISSION_KEY[tabId] || tabId
+  if (
+    tabId === 'hospital-admin' &&
+    currentUser.permissions?.['hospital-admin'] === undefined
+  ) {
+    return Boolean(currentUser.permissions?.dashboard?.view ?? true)
+  }
+  if (
+    tabId === 'doctors' &&
+    currentUser.permissions?.doctors === undefined
+  ) {
+    return Boolean(
+      currentUser.permissions?.['hospital-admin']?.view ??
+        currentUser.permissions?.departments?.view ??
+        currentUser.permissions?.appointments?.view,
+    )
+  }
+  if (
+    tabId === 'patient-billing' &&
+    currentUser.permissions?.['patient-billing'] === undefined
+  ) {
+    return Boolean(
+      currentUser.permissions?.['hospital-admin']?.view ??
+        currentUser.permissions?.patients?.view,
+    )
+  }
   return Boolean(currentUser.permissions?.[permKey]?.view)
 }
 
@@ -83,7 +111,11 @@ function Sidebar({
           <button
             type="button"
             onClick={() => {
-              onSelectTab(portalRole === 'Admin' ? 'profile' : 'portal-profile')
+              onSelectTab(
+                portalRole === 'Admin' || portalRole === 'Hospital Admin'
+                  ? 'profile'
+                  : 'portal-profile',
+              )
               onClose()
             }}
             className={`mt-3.5 w-full text-left flex items-center gap-3 rounded-xl bg-gradient-to-r from-[#eaf7f4] to-[#f4fbf9] border px-3 py-2.5 transition cursor-pointer ${

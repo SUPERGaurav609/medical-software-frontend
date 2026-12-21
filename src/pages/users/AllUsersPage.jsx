@@ -3,7 +3,6 @@ import { resolveMediaUrl } from '../../api/client'
 import { resetStaffPassword } from '../../api/credentialsApi'
 import { fetchDepartments } from '../../api/departmentApi'
 import { fetchHospitals } from '../../api/hospitalApi'
-import { fetchRoles } from '../../api/roleApi'
 import {
   createUser,
   deleteUser,
@@ -31,7 +30,6 @@ function getInitials(name) {
 
 function AllUsersPage({ onNavigate }) {
   const [users, setUsers] = useState([])
-  const [roles, setRoles] = useState([])
   const [hospitals, setHospitals] = useState([])
   const [departments, setDepartments] = useState([])
   const [loading, setLoading] = useState(true)
@@ -53,14 +51,12 @@ function AllUsersPage({ onNavigate }) {
     let active = true
     Promise.all([
       fetchUsers(),
-      fetchRoles(),
       fetchHospitals().catch(() => ({ hospitals: [] })),
       fetchDepartments().catch(() => ({ departments: [] })),
     ])
-      .then(([userRes, roleRes, hospRes, deptRes]) => {
+      .then(([userRes, hospRes, deptRes]) => {
         if (!active) return
         setUsers(userRes.users ?? [])
-        setRoles(roleRes.roles ?? [])
         setHospitals(hospRes.hospitals ?? [])
         setDepartments(deptRes.departments ?? [])
       })

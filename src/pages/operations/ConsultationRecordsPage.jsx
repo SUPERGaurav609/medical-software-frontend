@@ -11,6 +11,7 @@ import {
 } from '../../api/consultationApi'
 import { fetchDoctors } from '../../api/doctorApi'
 import { fetchDepartments } from '../../api/departmentApi'
+import { fetchPatients } from '../../api/patientApi'
 
 const STATUS_BADGE = {
   Completed: 'bg-[#e6f7f1] text-[#00a878]',
@@ -19,6 +20,7 @@ const STATUS_BADGE = {
 
 export default function ConsultationRecordsPage() {
   const [records, setRecords] = useState([])
+  const [patients, setPatients] = useState([])
   const [doctors, setDoctors] = useState([])
   const [departments, setDepartments] = useState([])
   const [loading, setLoading] = useState(true)
@@ -36,12 +38,14 @@ export default function ConsultationRecordsPage() {
       fetchConsultations(),
       fetchDoctors(),
       fetchDepartments(),
+      fetchPatients().catch(() => ({ patients: [] })),
     ])
-      .then(([consultRes, doctorRes, deptRes]) => {
+      .then(([consultRes, doctorRes, deptRes, patRes]) => {
         if (!active) return
         setRecords(consultRes.consultations || [])
         setDoctors(doctorRes.doctors || [])
         setDepartments(deptRes.departments || [])
+        setPatients(patRes.patients || [])
       })
       .catch((err) => {
         if (!active) return
@@ -332,6 +336,7 @@ export default function ConsultationRecordsPage() {
       {modalMode && (
         <ConsultationModal
           consultation={modalMode === 'edit' ? editingRecord : null}
+          patients={patients}
           doctors={doctors}
           departments={departments}
           onClose={() => {
