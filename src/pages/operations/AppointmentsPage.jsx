@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
+  approveAppointmentQueue,
   createAppointment,
   deleteAppointment,
   fetchAppointments,
   updateAppointment,
 } from '../../api/appointmentApi'
+import { USER_STORAGE_KEY } from '../../api/client'
 import { fetchDepartments } from '../../api/departmentApi'
 import { fetchDoctors } from '../../api/doctorApi'
 import { fetchPatients } from '../../api/patientApi'
@@ -36,6 +38,17 @@ function AppointmentsPage({ onNavigate }) {
   const [deletingAppointment, setDeletingAppointment] = useState(null)
   const [tokenAppointment, setTokenAppointment] = useState(null)
   const [viewingAppointment, setViewingAppointment] = useState(null)
+
+  const canApproveQueue = useMemo(() => {
+    try {
+      const raw = localStorage.getItem(USER_STORAGE_KEY)
+      const parsed = raw ? JSON.parse(raw) : null
+      const role = String(parsed?.role || '').trim().toLowerCase()
+      return role !== 'admin' && role !== 'super admin'
+    } catch {
+      return false
+    }
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -255,17 +268,63 @@ function AppointmentsPage({ onNavigate }) {
                       </span>
                     </td>
                     <td className="py-3.5 px-2.5 whitespace-nowrap">
-                      <span
-                        className={`inline-flex rounded-full px-3 py-0.5 text-[12px] font-semibold whitespace-nowrap ${
-                          STATUS_BADGE[item.status] ??
-                          'bg-slate-100 text-slate-600'
-                        }`}
-                      >
-                        {item.status}
-                      </span>
+                      <div className="flex flex-col gap-1 items-start">
+                        <span
+                          className={`inline-flex rounded-full px-3 py-0.5 text-[12px] font-semibold whitespace-nowrap ${
+                            STATUS_BADGE[item.status] ??
+                            'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {item.status}
+                        </span>
+                        <span
+                          className={`inline-flex rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold whitespace-nowrap ${
+                            item.queueApprovalStatus === 'Approved'
+                              ? 'bg-emerald-50 text-emerald-700'
+                              : item.queueApprovalStatus === 'Expired'
+                                ? 'bg-rose-50 text-rose-700'
+                                : 'bg-amber-50 text-amber-700'
+                          }`}
+                        >
+                          {item.queueApprovalStatus === 'Approved'
+                            ? 'Queue Approved'
+                            : item.queueApprovalStatus === 'Expired'
+                              ? 'Expired'
+                              : 'Pending Approval'}
+                        </span>
+                      </div>
                     </td>
                     <td className="py-3.5 pl-2.5 pr-4 whitespace-nowrap">
                       <div className="flex items-center justify-end gap-2">
+                        {canApproveQueue &&
+                          item.status === 'Scheduled' &&
+                          item.queueApprovalStatus !== 'Approved' && (
+                            <button
+                              type="button"
+                              onClick={async () => {
+                                try {
+                                  const res = await approveAppointmentQueue(item.id)
+                                  if (res?.appointment) {
+                                    setAppointments((prev) =>
+                                      prev.map((a) =>
+                                        a.id === item.id ? res.appointment : a,
+                                      ),
+                                    )
+                                  } else {
+                                    const fresh = await fetchAppointments()
+                                    setAppointments(fresh.appointments ?? [])
+                                  }
+                                } catch (err) {
+                                  setError(
+                                    err.message || 'Failed to approve queue.',
+                                  )
+                                }
+                              }}
+                              className="rounded-lg bg-[#0f766e] px-2.5 py-1 text-[11.5px] font-semibold text-white hover:bg-[#0d5f59] transition cursor-pointer"
+                            >
+                              Approve Queue
+                            </button>
+                          )}
                         <button
                           type="button"
                           onClick={() => setViewingAppointment(item)}

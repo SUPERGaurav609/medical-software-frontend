@@ -1,5 +1,5 @@
 export const API_ORIGIN =
-  import.meta.env.VITE_API_ORIGIN || 'https://medical-software-backend.onrender.com'
+  import.meta.env.VITE_API_ORIGIN || 'http://192.168.29.234:5001'
 
 export const API_BASE_URL =
   import.meta.env.VITE_API_URL || `${API_ORIGIN}/api/v1`

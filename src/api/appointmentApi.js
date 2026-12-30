@@ -18,6 +18,13 @@ export function updateAppointment(id, payload) {
   })
 }
 
+export function approveAppointmentQueue(id, payload = {}) {
+  return apiRequest(`/appointments/${id}/approve-queue`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
+  })
+}
+
 export function deleteAppointment(id) {
   return apiRequest(`/appointments/${id}`, {
     method: 'DELETE',

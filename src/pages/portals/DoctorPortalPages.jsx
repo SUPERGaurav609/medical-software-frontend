@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import {
+  approveAppointmentQueue,
   fetchAppointments,
   updateAppointment,
 } from '../../api/appointmentApi'
@@ -314,22 +315,51 @@ export function DoctorAppointmentsPage({ currentUser }) {
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <span
+                  className={`rounded-full px-3 py-1 text-[11.5px] font-bold ${
+                    a.queueApprovalStatus === 'Approved'
+                      ? 'bg-[#e3f7ef] text-[#047857]'
+                      : a.queueApprovalStatus === 'Expired'
+                        ? 'bg-rose-50 text-rose-700'
+                        : 'bg-amber-50 text-amber-700'
+                  }`}
+                >
+                  {a.queueApprovalStatus === 'Approved'
+                    ? 'Queue Approved'
+                    : a.queueApprovalStatus === 'Expired'
+                      ? 'Expired'
+                      : 'Pending Approval'}
+                </span>
                 <span className="rounded-full bg-[#e3f7ef] px-3 py-1 text-[12px] font-bold text-[#047857]">
                   {a.status}
                 </span>
-                {a.status === 'Scheduled' && (
-                  <button
-                    type="button"
-                    onClick={async () => {
-                      await updateAppointment(a.id, { status: 'Checked In' })
-                      load()
-                    }}
-                    className="rounded-lg border border-[#00a878] px-3 py-1.5 text-[12px] font-bold text-[#008f6b] cursor-pointer"
-                  >
-                    Check In
-                  </button>
-                )}
+                {a.status === 'Scheduled' &&
+                  a.queueApprovalStatus !== 'Approved' && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await approveAppointmentQueue(a.id)
+                        load()
+                      }}
+                      className="rounded-lg bg-[#0f766e] px-3 py-1.5 text-[12px] font-bold text-white cursor-pointer"
+                    >
+                      Approve Queue
+                    </button>
+                  )}
+                {a.status === 'Scheduled' &&
+                  a.queueApprovalStatus === 'Approved' && (
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        await updateAppointment(a.id, { status: 'Checked In' })
+                        load()
+                      }}
+                      className="rounded-lg border border-[#00a878] px-3 py-1.5 text-[12px] font-bold text-[#008f6b] cursor-pointer"
+                    >
+                      Check In
+                    </button>
+                  )}
                 {a.status !== 'Completed' && a.status !== 'Cancelled' && (
                   <button
                     type="button"

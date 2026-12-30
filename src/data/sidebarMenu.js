@@ -1,13 +1,13 @@
 export const SIDEBAR_SECTIONS = [
   {
-    title: 'MAIN',
+    title: 'OVERVIEW',
     items: [
       { id: 'dashboard', label: 'Dashboard', icon: 'home' },
-      { id: 'hospital-admin', label: 'Hospital Admin', icon: 'wallet' },
+      { id: 'hospital-admin', label: 'Hospital Finance', icon: 'wallet' },
     ],
   },
   {
-    title: 'HOSPITAL SETUP',
+    title: 'HOSPITAL & STAFF',
     items: [
       { id: 'hospitals', label: 'Hospitals & Branches', icon: 'building' },
       { id: 'departments', label: 'Departments', icon: 'building' },
@@ -16,27 +16,32 @@ export const SIDEBAR_SECTIONS = [
     ],
   },
   {
-    title: 'USER & ACCESS MANAGEMENT',
+    title: 'USERS & ACCESS',
     items: [
+      { id: 'sub-admins', label: 'Hospital Admins', icon: 'shield' },
       { id: 'all-users', label: 'All Users (App Roles)', icon: 'users' },
-      { id: 'sub-admins', label: 'Sub-Admins', icon: 'shield' },
       { id: 'staff-credentials', label: 'Staff Credentials', icon: 'key' },
     ],
   },
   {
-    title: 'HOSPITAL OPERATIONS',
+    title: 'PATIENT & CLINICAL',
     items: [
       { id: 'patients', label: 'Patient Directory', icon: 'user-card' },
-      { id: 'patient-billing', label: 'Patient Billing', icon: 'wallet' },
       { id: 'appointments', label: 'Appointments', icon: 'calendar' },
       { id: 'consultations', label: 'Consultation Records', icon: 'clipboard' },
       { id: 'prescriptions', label: 'Prescriptions', icon: 'file-text' },
+    ],
+  },
+  {
+    title: 'BILLING & LAB',
+    items: [
+      { id: 'patient-billing', label: 'Patient Billing', icon: 'wallet' },
       { id: 'test-orders', label: 'Test Orders', icon: 'list-checks' },
       { id: 'lab-reports', label: 'Lab Reports', icon: 'microscope' },
     ],
   },
   {
-    title: 'REPORTS & SECURITY',
+    title: 'REPORTS & AUDIT',
     items: [
       { id: 'reports-export', label: 'Reports & Export', icon: 'bar-chart' },
       { id: 'audit-logs', label: 'Audit Trail Logs', icon: 'history' },
