@@ -1,8 +1,7 @@
-export const API_ORIGIN =
-  import.meta.env.VITE_API_ORIGIN || 'http://192.168.29.234:5001'
+export const API_ORIGIN = (import.meta.env.VITE_API_ORIGIN || '').replace(/\/+$/, '')
 
 export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || `${API_ORIGIN}/api/v1`
+  (import.meta.env.VITE_API_URL || `${API_ORIGIN}/api/v1`).replace(/\/+$/, '')
 
 export const TOKEN_STORAGE_KEY = 'bhuj_admin_token'
 export const USER_STORAGE_KEY = 'bhuj_admin_user'
